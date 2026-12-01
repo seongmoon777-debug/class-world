@@ -9,7 +9,7 @@
  const style=document.createElement('style');style.textContent='#onlineSchool{width:min(440px,90vw);max-height:85vh;overflow:auto;border:2px solid #47654f;border-radius:18px;padding:22px;color:#263d34;background:#fffaf0}#onlineSchool::backdrop{background:#142b4366}#onlineSchool input,#onlineSchool textarea{display:block;box-sizing:border-box;width:100%;margin:8px 0;padding:10px}#onlineSchool button{margin:5px;padding:9px;border-radius:9px}#onlineSchool p{line-height:1.6}#onlineSchool .notice{font-size:13px;color:#526358}#onlineSchool code{user-select:all;font-size:18px}';document.head.append(style);document.body.append(root);
  const open=document.createElement('button');open.type='button';open.textContent='🌐 온라인 학급';document.querySelector('.gameTop').append(open);
  function presenceName(){return displayName();}
- let sdk,auth,db,user=null,studentProfile=null,code='',meta=null,approved=false,connected=false,generation=0,offs=[],presence=null,timer=null,remote={},teacherRoster={},lastSent=0,busy=false;
+ let sdk,auth,db,user=null,studentProfile=null,code='',meta=null,approved=false,connected=false,generation=0,offs=[],presence=null,timer=null,remote={},teacherRoster={},rosterReady=false,rosterFailed=false,lastSent=0,busy=false;
  const el=(tag,text,parent=root)=>{const n=document.createElement(tag);if(text)n.textContent=text;parent.append(n);return n;};
  const btn=(text,fn,parent=root)=>{const n=el('button',text,parent);n.type='button';n.onclick=()=>act(fn);return n;};
  const field=(label,max=30)=>{const l=el('label',label),n=el('input','',l);n.maxLength=max;n.setAttribute('aria-label',label);return n;};
@@ -44,7 +44,7 @@
    }catch(e){if(user?.uid===u.uid){render();if(!root.open)root.showModal();say(e.message?.includes('계정의')?e.message:'학급에 연결하지 못했어요. 다시 로그인하거나 선생님께 알려 주세요.');}}
   });
  }
- function stop(){generation++;offs.splice(0).forEach(fn=>fn());if(timer)clearInterval(timer);timer=null;if(presence){sdk.remove(presence).catch(()=>{});presence=null;}approved=false;connected=false;remote={};teacherRoster={};for(const k of CW05.remote.keys())if(k.startsWith('net:'))CW05.remote.delete(k);open.textContent='🌐 온라인 학급';window.dispatchEvent(new Event('moon-class-change'));}
+ function stop(){generation++;offs.splice(0).forEach(fn=>fn());if(timer)clearInterval(timer);timer=null;if(presence){sdk.remove(presence).catch(()=>{});presence=null;}approved=false;connected=false;remote={};teacherRoster={};rosterReady=false;rosterFailed=false;for(const k of CW05.remote.keys())if(k.startsWith('net:'))CW05.remote.delete(k);open.textContent='🌐 온라인 학급';window.dispatchEvent(new Event('moon-class-change'));}
  function avatar(){const a=currentAvatar(),out={};for(const k of ['hair','face','hairColor','cloth','acc','shoes'])out[k]=Number.isInteger(a[k])&&a[k]>=0&&a[k]<=20?a[k]:0;out.gender=a.gender==='girl'?'girl':'boy';return out;}
  function drawPeers(){
   const ids=new Set();if(!connected||!member())return;
@@ -54,7 +54,7 @@
   }}
   for(const k of CW05.remote.keys())if(k.startsWith('net:')&&!ids.has(k))CW05.remote.delete(k);
  }
- async function send(){if(!connected||!member()||!presence||document.hidden||Date.now()-lastSent<500)return;lastSent=Date.now();await sdk.set(presence,{name:presenceName(),map:currentMap,x:player.x,y:player.y,dir:CW05.facing||'down',moving:!!CW05.moving,av:avatar(),page:currentMap==='neighborhood'?campusPage:0,at:sdk.serverTimestamp()});}
+ async function send(){if(!connected||!member()||!presence||document.hidden||Date.now()-lastSent<500)return;lastSent=Date.now();await sdk.set(presence,{name:presenceName(),map:currentMap,x:player.x,y:player.y,dir:CW05.facing||'down',moving:!!CW05.moving,companion:window.MoonAnimals?.activeId()||'',av:avatar(),page:currentMap==='neighborhood'?campusPage:0,at:sdk.serverTimestamp()});}
  function displayName(){return studentProfile?.id||(sessionStorage.getItem('moon-online-name')||'친구').slice(0,16);}
  function lockStudent(profile){const role=document.querySelector('#role'),choice=document.querySelector('#studentChoice');role.disabled=!!profile;choice.disabled=!!profile;if(profile){role.value='student';choice.value='학생 '+profile.number;role.dispatchEvent(new Event('change'));choice.dispatchEvent(new Event('change'));}}
 
@@ -84,7 +84,7 @@
  }
  let noticeOff=null;
  function watchNotice(token){if(noticeOff)return;const off=sdk.onValue(ref(base()+'/notice'),s=>{if(token===generation){const n=root.querySelector('[data-notice]');if(n)n.textContent=s.val()||'아직 공지가 없어요.';}},()=>{});noticeOff=off;offs.push(()=>{off();noticeOff=null;});}
- function watchTeacher(token){offs.push(sdk.onValue(ref(base()+'/roster'),s=>{if(token===generation){teacherRoster=s.val()||{};window.dispatchEvent(new Event('moon-roster-change'));}},()=>{}));offs.push(sdk.onValue(ref(base()+'/requests'),s=>{if(token!==generation)return;const box=root.querySelector('[data-requests]');if(!box)return;box.replaceChildren();for(const [uid,r] of Object.entries(s.val()||{})){const line=el('p',r.name,box);btn('참여 승인',async()=>{await sdk.set(ref(base()+'/members/'+uid),true);await sdk.remove(ref(base()+'/requests/'+uid));say('참여를 승인했어요.');},line);}},()=>{}));}
+ function watchTeacher(token){offs.push(sdk.onValue(ref(base()+'/roster'),s=>{if(token===generation){teacherRoster=s.val()||{};rosterReady=true;rosterFailed=false;window.dispatchEvent(new Event('moon-roster-change'));}},()=>{if(token===generation){rosterFailed=true;window.dispatchEvent(new Event('moon-roster-change'));}}));offs.push(sdk.onValue(ref(base()+'/requests'),s=>{if(token!==generation)return;const box=root.querySelector('[data-requests]');if(!box)return;box.replaceChildren();for(const [uid,r] of Object.entries(s.val()||{})){const line=el('p',r.name,box);btn('참여 승인',async()=>{await sdk.set(ref(base()+'/members/'+uid),true);await sdk.remove(ref(base()+'/requests/'+uid));say('참여를 승인했어요.');},line);}},()=>{}));}
  function render(){
   root.replaceChildren();if(user)btn('닫기',()=>root.close());el('h2',user?'온라인 학급':'문스쿨 로그인');
   if(user)el('p','공유: 캐릭터·학급 공지·새 과제·제출물·게시판. 집·실내외 꾸미기는 같은 학급에 공유됩니다. 출석·문코인·이전 과제 기록은 이 기기에 저장됩니다.').className='notice';
@@ -123,6 +123,8 @@
   watchHomes:(fn,error)=>{if(!connected||!member())throw Error('학급 연결이 필요해요.');const token=generation;const off=sdk.onValue(ref(base()+'/housing/homes'),s=>{if(token===generation)fn(s.val()||{});},error);offs.push(off);return off;},
   getHome:async()=>{if(!connected||!member())throw Error('학급 연결이 필요해요.');const token=generation,result=await sdk.get(ref(base()+'/housing/homes/'+user.uid));if(token!==generation)throw Error('학급이 변경됐어요.');return result.val();},
   saveHome:async(person,revision,operation)=>{if(!connected||!member())throw Error('학급 연결이 필요해요.');const plot=person?.homestead?.plot;if(!/^village-([0-9]|[12][0-9])$/.test(plot)||!Number.isInteger(revision)||revision<0||!/^[\w-]{1,64}$/.test(operation))throw Error('집 저장 정보를 확인해 주세요.');const changes={};changes['homes/'+user.uid]={person,name:displayName(),rev:revision+1,op:operation,at:sdk.serverTimestamp()};changes['plots/'+plot]=user.uid;await sdk.update(ref(base()+'/housing'),changes);},
+  classRosterError:()=>rosterFailed,
+  classRoster:()=>owner()&&rosterReady?Object.entries(teacherRoster).map(([uid,p])=>({uid,name:p.loginId||'학생 '+p.number})):null,
   roster:()=>Object.entries(remote).map(([uid,sessions])=>{const p=Object.values(sessions||{}).filter(p=>p&&Date.now()-p.at<20000).sort((a,b)=>b.at-a.at)[0];return p?{uid,name:String(p.name||'친구').replace(/^Lv\.\d+ /,'')}:null;}).filter(Boolean).concat(Object.entries(teacherRoster).map(([uid,p])=>({uid,name:p.loginId||'학생 '+p.number}))),
   open:()=>open.click(),
   watchLearningTasks:(fn,error)=>{if(!connected||!member())throw Error('온라인 학급 연결이 필요해요.');const token=generation;const off=sdk.onValue(ref(base()+'/learning/tasks'),s=>{if(token===generation)fn(s.val()||{});},error);offs.push(off);return off;},

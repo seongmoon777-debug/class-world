@@ -110,6 +110,9 @@
               },
               "$other": {
                 ".validate": false
+              },
+              "companion": {
+                ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^friend-(0[1-9]|[12][0-9]|30)$/))"
               }
             }
           }
