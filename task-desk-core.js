@@ -1,0 +1,5 @@
+(function(root){'use strict';
+function students(roster,task,answers={},reviews={}){const people=new Map((roster||[]).map(p=>[p.uid,p.name]));for(const [uid,r]of Object.entries(answers))if(!people.has(uid))people.set(uid,r.name||'이전 학생');if(task.targetUid&&!people.has(task.targetUid))people.set(task.targetUid,'지정 학생');return [...people].filter(([uid])=>!task.targetUid||task.targetUid===uid).map(([uid,name])=>({uid,name,status:!answers[uid]?'미제출':reviews[uid]?.reviewed?'확인 완료':'확인 필요'}));}
+function letters(tasks,entries,uid){const result=[];for(const [id,t]of Object.entries(tasks)){if(t.kind!=='assignment'||t.targetUid&&t.targetUid!==uid)continue;if(!t.archived)result.push({key:'task:'+id+':'+t.created,id,title:t.title,kind:'새 과제',at:t.created||0});const r=entries[id]?.reviews?.[uid];if(r)result.push({key:'reply:'+id+':'+r.at,id,title:t.title,kind:r.feedback?'선생님 답장':'선생님 확인',at:r.at||0});}return result.sort((a,b)=>b.at-a.at);}
+const api={students,letters};if(typeof module!=='undefined')module.exports=api;else root.MoonTaskDeskCore=api;
+})(typeof window!=='undefined'?window:globalThis);
