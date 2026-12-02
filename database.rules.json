@@ -306,6 +306,9 @@
               },
               "targetUid": {
                 ".validate": "newData.isString() && newData.val().length > 0 && newData.parent().child('kind').val() === 'assignment' && (root.child('classes').child($class).child('roster').child(newData.val()).exists() || root.child('classes').child($class).child('members').child(newData.val()).val() === true)"
+              },
+              "publishAt": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 31622400000"
               }
             }
           },
@@ -314,7 +317,7 @@
               ".read": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid",
               "$uid": {
                 ".read": "((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true)) && ($uid === auth.uid || ((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid))",
-                ".write": "((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true)) && $uid === auth.uid && !((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid) && !data.exists() && newData.exists() && root.child('classes').child($class).child('learning/tasks').child($task).child('kind').val() === 'assignment' && root.child('classes').child($class).child('learning/tasks').child($task).child('archived').val() === false && (!root.child('classes').child($class).child('learning/tasks').child($task).child('targetUid').exists() || root.child('classes').child($class).child('learning/tasks').child($task).child('targetUid').val() === auth.uid)",
+                ".write": "((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true)) && $uid === auth.uid && !((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid) && !data.exists() && newData.exists() && root.child('classes').child($class).child('learning/tasks').child($task).child('kind').val() === 'assignment' && root.child('classes').child($class).child('learning/tasks').child($task).child('archived').val() === false && (!root.child('classes').child($class).child('learning/tasks').child($task).child('targetUid').exists() || root.child('classes').child($class).child('learning/tasks').child($task).child('targetUid').val() === auth.uid) && (!root.child('classes').child($class).child('learning/tasks').child($task).child('publishAt').exists() || root.child('classes').child($class).child('learning/tasks').child($task).child('publishAt').val() <= now)",
                 ".validate": "newData.hasChildren(['name','body','at'])",
                 "name": {
                   ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16"
@@ -335,7 +338,7 @@
             ".read": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true)",
             "$task": {
               "$uid": {
-                ".write": "((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true)) && $uid === auth.uid && !((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid) && !data.exists() && newData.exists() && root.child('classes').child($class).child('learning/tasks').child($task).child('kind').val() === 'discussion' && root.child('classes').child($class).child('learning/tasks').child($task).child('archived').val() === false",
+                ".write": "((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true)) && $uid === auth.uid && !((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid) && !data.exists() && newData.exists() && root.child('classes').child($class).child('learning/tasks').child($task).child('kind').val() === 'discussion' && root.child('classes').child($class).child('learning/tasks').child($task).child('archived').val() === false && (!root.child('classes').child($class).child('learning/tasks').child($task).child('publishAt').exists() || root.child('classes').child($class).child('learning/tasks').child($task).child('publishAt').val() <= now)",
                 ".validate": "newData.hasChildren(['name','body','at'])",
                 "name": {
                   ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16"
@@ -582,6 +585,58 @@
           },
           "$other": {
             ".validate": false
+          }
+        },
+        "teacherRewards": {
+          ".read": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid",
+          "$uid": {
+            ".read": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true) && $uid === auth.uid",
+            "$entry": {
+              ".write": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid && !data.exists() && newData.exists()",
+              ".validate": "newData.hasChildren(['kind','delta','reason','at']) && (root.child('classes').child($class).child('roster').child($uid).exists() || root.child('classes').child($class).child('members').child($uid).val() === true) && $uid !== auth.uid && ((newData.child('kind').val() === 'grant' && newData.child('delta').val() > 0 && !newData.child('original').exists()) || (newData.child('kind').val() === 'reversal' && $entry === 'undo-' + newData.child('original').val() && root.child('classes').child($class).child('teacherRewards').child($uid).child(newData.child('original').val()).child('kind').val() === 'grant' && newData.child('delta').val() === 0 - root.child('classes').child($class).child('teacherRewards').child($uid).child(newData.child('original').val()).child('delta').val()))",
+              "kind": {
+                ".validate": "newData.val() === 'grant' || newData.val() === 'reversal'"
+              },
+              "delta": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= -1000 && newData.val() <= 1000 && newData.val() !== 0"
+              },
+              "reason": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "original": {
+                ".validate": "newData.isString() && newData.val().matches(/^[-A-Za-z0-9_]+$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "garden": {
+          ".read": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true)",
+          "$uid": {
+            "$entry": {
+              ".write": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true) && $uid === auth.uid && root.child('classes').child($class).child('info/owner').val() !== auth.uid && !data.exists() && newData.exists()",
+              ".validate": "newData.hasChildren(['kind','at']) && ((newData.child('kind').val() === 'water' && newData.hasChildren(['day']) && !newData.child('task').exists() && $entry === 'water-' + newData.child('day').val() && newData.child('day').val() === ((now + 32400000 - ((now + 32400000) % 86400000)) / 86400000)) || (newData.child('kind').val() === 'seed' && newData.hasChildren(['task']) && !newData.child('day').exists() && $entry === 'seed-' + newData.child('task').val() && root.child('classes').child($class).child('learning/tasks').child(newData.child('task').val()).child('kind').val() === 'assignment' && root.child('classes').child($class).child('learning/reviews').child(newData.child('task').val()).child($uid).child('reviewed').val() === true))",
+              "kind": {
+                ".validate": "newData.val() === 'water' || newData.val() === 'seed'"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "day": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0"
+              },
+              "task": {
+                ".validate": "newData.isString() && newData.val().matches(/^[-A-Za-z0-9_]+$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
           }
         }
       }
