@@ -709,6 +709,108 @@
               ".validate": false
             }
           }
+        },
+        "research": {
+          ".read": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true)",
+          "topics": {
+            "$topic": {
+              ".write": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid && newData.exists()",
+              ".validate": "newData.hasChildren(['title','prompt','created','closed']) && (!data.exists() || newData.child('created').val() === data.child('created').val())",
+              "title": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+              },
+              "prompt": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+              },
+              "created": {
+                ".validate": "newData.isNumber() && (!data.exists() ? newData.val() === now : newData.val() === data.val())"
+              },
+              "closed": {
+                ".validate": "newData.isBoolean()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "posts": {
+            "$topic": {
+              "$post": {
+                "record": {
+                  ".write": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true) && root.child('classes').child($class).child('research/topics').child($topic).exists() && root.child('classes').child($class).child('research/topics').child($topic).child('closed').val() === false && !data.exists() && newData.exists()",
+                  ".validate": "newData.hasChildren(['uid','name','at','title','url','summary'])",
+                  "uid": {
+                    ".validate": "newData.val() === auth.uid"
+                  },
+                  "name": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16"
+                  },
+                  "at": {
+                    ".validate": "newData.isNumber() && newData.val() === now"
+                  },
+                  "$other": {
+                    ".validate": false
+                  },
+                  "title": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+                  },
+                  "summary": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1500"
+                  },
+                  "url": {
+                    ".validate": "newData.isString() && newData.val().length <= 2048 && newData.val().matches(/^https:\\/\\/[^\\/\\s@]+(\\/[^\\s]*)?$/)"
+                  }
+                },
+                "hidden": {
+                  ".write": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid && data.parent().child('record').exists() && newData.exists()",
+                  ".validate": "newData.isBoolean()"
+                },
+                "reviewed": {
+                  ".write": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid && data.parent().child('record').exists() && newData.exists()",
+                  ".validate": "newData.isBoolean()"
+                },
+                "helpful": {
+                  "$uid": {
+                    ".write": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true) && $uid === auth.uid && (!newData.exists() || (root.child('classes').child($class).child('research/topics').child($topic).exists() && root.child('classes').child($class).child('research/topics').child($topic).child('closed').val() === false && root.child('classes').child($class).child('research/posts').child($topic).child($post).child('record').exists() && root.child('classes').child($class).child('research/posts').child($topic).child($post).child('hidden').val() !== true && root.child('classes').child($class).child('research/posts').child($topic).child($post).child('record/uid').val() !== auth.uid))",
+                    ".validate": "newData.val() === true"
+                  }
+                },
+                "comments": {
+                  "$comment": {
+                    "record": {
+                      ".write": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true) && root.child('classes').child($class).child('research/topics').child($topic).exists() && root.child('classes').child($class).child('research/topics').child($topic).child('closed').val() === false && root.child('classes').child($class).child('research/posts').child($topic).child($post).child('record').exists() && root.child('classes').child($class).child('research/posts').child($topic).child($post).child('hidden').val() !== true && !data.exists() && newData.exists()",
+                      ".validate": "newData.hasChildren(['uid','name','at','body'])",
+                      "uid": {
+                        ".validate": "newData.val() === auth.uid"
+                      },
+                      "name": {
+                        ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16"
+                      },
+                      "at": {
+                        ".validate": "newData.isNumber() && newData.val() === now"
+                      },
+                      "$other": {
+                        ".validate": false
+                      },
+                      "body": {
+                        ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 600"
+                      }
+                    },
+                    "hidden": {
+                      ".write": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && root.child('classes').child($class).child('info/owner').val() === auth.uid && data.parent().child('record').exists() && newData.exists()",
+                      ".validate": "newData.isBoolean()"
+                    },
+                    "$other": {
+                      ".validate": false
+                    }
+                  }
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          }
         }
       }
     },
