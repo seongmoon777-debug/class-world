@@ -1074,7 +1074,7 @@ frame=function(now){
  let ix=(pressed.has('right')?1:0)-(pressed.has('left')?1:0);
  let iy=(pressed.has('down')?1:0)-(pressed.has('up')?1:0);
  const len=Math.hypot(ix,iy)||1;
- const speed=window.CW_MOVE?.running?8.2:5.2;
+ const speed=window.CW_MOVE?.running?9.5:5.2;
  const dx=ix/len*speed*dt,dy=iy/len*speed*dt;
  const beforeX=player.x,beforeY=player.y;
  let moved=false;
@@ -2826,6 +2826,7 @@ window.MOON_STYLE1_TEST={version:'0.9.3-style1',ready:()=>MOON_STYLE1.loaded,fai
 <script src="operations.js?v=0.50.0"></script>
 <script src="community.js?v=0.51.0"></script>
 <script src="research-core.js?v=0.51.0"></script>
-<script src="research.js?v=0.51.0"></script>
+<script src="research.js?v=0.51.1"></script>
+<script src="run-controls.js?v=0.51.1"></script>
 </body>
 </html>
