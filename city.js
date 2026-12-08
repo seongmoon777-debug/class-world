@@ -8,7 +8,7 @@ const cv=document.createElement('canvas');cv.width=82*TILE;cv.height=74*TILE;con
 function box(x,y,w,h,c,r=0){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}
 function oval(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
 function line(points,c,w){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x*T,y*T):g.moveTo(x*T,y*T));g.stroke();}
-function label(s,x,y,size=26,c='#254238'){g.font=`400 ${size}px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR","Nanum Gothic",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y);}
+function label(s,x,y,size=26,c='#254238'){g.font=`600 ${size}px "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR","Nanum Gothic",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y);}
 function tree(x,y,size=1){x*=T;y*=T;oval(x+8,y+8,25*size,12*size,'#254e3820');box(x-4,y-28*size,8,30*size,'#8b6744',3);oval(x,y-43*size,27*size,31*size,'#307251');oval(x-8,y-51*size,18*size,21*size,'#4c9860');}
 function bench(x,y){x*=T;y*=T;box(x-28,y,56,12,'#785337',3);box(x-28,y-13,56,10,'#ba8551',3);box(x-23,y+10,5,10,'#4b5848');box(x+18,y+10,5,10,'#4b5848');}
 function lamp(x,y){x*=T;y*=T;oval(x,y,10,5,'#26453625');box(x-3,y-48,6,48,'#354f50',3);box(x-11,y-61,22,18,'#fff0af',5);box(x-14,y-65,28,6,'#354f50',3);}
@@ -51,7 +51,7 @@ function building(p){const x=(p.x+.5)*T,y=(p.y+.7)*T,c=colors[p.to],w=p.to==='cl
  box(x-w/2-16,y-130,w+32,10,'#384c46',3);
  box(x+w*.25,y-207,18,49,'#a66d54',3);for(const dx of [-w*.32,w*.32]){box(x+dx-20,y-98,40,45,'#fffdf0',4);box(x+dx-16,y-94,32,35,'#6cb6c8',2);box(x+dx-1,y-94,3,35,'#f9f2dc');box(x+dx-16,y-77,32,3,'#f9f2dc');box(x+dx-24,y-49,48,9,'#b67e53',3);for(let i=-1;i<=1;i++){oval(x+dx+i*13,y-51,8,8,'#649957');oval(x+dx+i*13,y-57,5,5,i%2?'#eeac9d':'#fff0b1');}}
  box(x-24,y-61,48,61,'#47655d',5);box(x-17,y-53,34,47,'#a7c8b6',3);oval(x+11,y-24,3,3,'#fbe7a2');box(x-30,y,60,7,'#fffae9',2);
- const title=names[p.to];g.font='700 28px "Jua","Gowun Dodum","Malgun Gothic",sans-serif';const tw=Math.max(164,g.measureText(title).width+36);box(x-tw/2-3,y-127,tw+6,45,'#92734e',10);box(x-tw/2,y-125,tw,39,'#fff9e9',8);label(title,x,y-105,28,'#294237');
+ const title=names[p.to];g.font='600 24px "Noto Sans KR","Malgun Gothic",sans-serif';const tw=Math.max(164,g.measureText(title).width+36);box(x-tw/2-3,y-127,tw+6,45,'#92734e',10);box(x-tw/2,y-125,tw,39,'#fff9e9',8);label(title,x,y-105,24,'#294237');
  if(p.to==='classroom'){box(x-25,y-225,50,45,'#fff5d9',6);oval(x,y-203,17,17,'#384f51');oval(x,y-203,14,14,'#fff9e5');line([[x/T,(y-213)/T],[x/T,(y-203)/T],[(x+8)/T,(y-200)/T]],'#384f51',3);}
  if(p.to==='library'){for(let i=0;i<6;i++)box(x-38+i*13,y-167,9,22,['#ffe6a1','#df997c','#abcda5'][i%3],2);}
  if(p.to==='gym'){oval(x,y-158,18,18,'#f1ba64');line([[(x-17)/T,(y-158)/T],[(x+17)/T,(y-158)/T]],'#87604a',2);}
@@ -60,11 +60,11 @@ function building(p){const x=(p.x+.5)*T,y=(p.y+.7)*T,c=colors[p.to],w=p.to==='cl
 for(const p of portals.plaza)if(names[p.to])building(p);
 // Home approach intentionally remains the existing, live neighborhood entrance.
 
-for(const [s,x,y] of [['명서 골목',23,23],['소답 상점길',17,36],['명곡 광장',31,33.6],['북면 산책길',68,32],['동읍 오솔길',45,58]])label(s,x*T,y*T,25,'#586d55');
+// Ground street captions are omitted: stable house plots and garden signs occupy these lanes.
 }
 drawScene();
 CW05_DIM.plaza=[82,74];
-const before=worldBase;worldBase=function(){if(currentMap==='plaza'){ctx.drawImage(cv,0,0);return;}before();};
+const before=worldBase;worldBase=function(){if(currentMap==='plaza'){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(cv,0,0);ctx.restore();return;}before();};
 maps.plaza.name='의창 마을';maps.plaza.desc='명서 골목 · 소답 상점길 · 북면 산책길 · 감계 동네';
 for(const p of portals.plaza)if(names[p.to]){p.label=names[p.to];maps[p.to].name=names[p.to];}
 window.MoonCity={version:'0.38.0',names,roads,riverX,dimensions:[82,74],redraw:drawScene};
