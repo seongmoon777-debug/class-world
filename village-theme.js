@@ -16,9 +16,7 @@ body .growthDashboard button{background:#e5ead8!important;color:#415b44!importan
 body .growthDashboard .growthHeading *,body .growthDashboard summary{color:#48614c!important}
 body .growthDashboard .growthHeading small,body .growthDashboard .growthHeading span{font-size:11px!important}
 `;document.head.append(style);
-// Explicit FontFace loading also redraws canvas signs after the actual font arrives.
-const face=new FontFace('Gowun Dodum','url(https://fonts.gstatic.com/s/gowundodum/v12/3Jn5SD_00GqwlBnWc1TUJF0F.ttf)',{weight:'400',style:'normal',display:'swap'});
-document.fonts.add(face);
-window.MoonVillageFontReady=face.load().then(()=>{MoonCity.redraw();return true;}).catch(()=>false);
+// Load the same Korean face used by canvas signs, then rebuild cached scenery.
+window.MoonVillageFontReady=Promise.all([document.fonts.load('600 24px "Noto Sans KR"','의창 교실 봉림 도서관 팔룡 체육관 대산 배움터 소답 상점 감계 동네 공동정원 탐구 게시판'),document.fonts.load('400 14px "Noto Sans KR"','오늘의 과제')]).then(()=>{MoonCity.redraw();return true;}).catch(()=>false);
+window.MoonSignReady=window.MoonVillageFontReady;
 })();
-

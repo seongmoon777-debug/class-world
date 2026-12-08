@@ -12,14 +12,14 @@ let day='',items=[],status='불러오는 중…',busy=false,last=0,art=null;
 const cacheKey='moon-school-meal-v1';
 function panel(){
  const lines=items.length?items.map(s=>s.replace(/\s*\([\d.\s]+\)/g,'')):[status];
- const c=document.createElement('canvas'),g=c.getContext('2d'),width=280,font='700 20px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+ const c=document.createElement('canvas'),g=c.getContext('2d'),width=280,font='700 20px "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
  g.font=font;const wrapped=[];for(const line of lines){let row='';for(const char of line){if(g.measureText(row+char).width>248){wrapped.push(row);row='';}row+=char;}wrapped.push(row);}
  const height=90+wrapped.length*27;c.width=width*2;c.height=height*2;g.scale(2,2);
  const box=(x,y,w,h,color,r=8)=>{g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();};
  box(22,height-24,10,24,'#765238',2);box(248,height-24,10,24,'#765238',2);
  box(0,0,width,height-18,'#856043');box(5,5,width-10,height-28,'#fffbed');box(5,5,width-10,42,'#294e3a');
  g.textAlign='center';g.textBaseline='middle';g.font=font;g.fillStyle='#fffbed';g.fillText('의창초 오늘의 식단',140,27);
- g.font='600 16px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';g.fillStyle='#4c5548';g.fillText(day.slice(4,6)+'월 '+day.slice(6,8)+'일 · 점심',140,62);
+ g.font='600 16px "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';g.fillStyle='#4c5548';g.fillText(day.slice(4,6)+'월 '+day.slice(6,8)+'일 · 점심',140,62);
  g.font=font;g.fillStyle='#203b2c';wrapped.forEach((s,i)=>g.fillText(s,140,89+i*27));art=c;
 }
 async function refresh(){
