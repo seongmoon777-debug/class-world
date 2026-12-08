@@ -1,0 +1,22 @@
+/* One introductory tour per issued student account, persisted in Firebase. */
+(()=>{'use strict';
+const names={plaza:'의창 마을',classroom:'의창 교실',library:'봉림 도서관',gym:'팔룡 체육관',lab:'대산 배움터',outfit:'소답 상점',neighborhood:'감계 동네'};
+for(const [id,name] of Object.entries(names))if(maps[id])maps[id].name=name;
+for(const list of Object.values(portals))for(const p of list)if(names[p.to])p.label=names[p.to];
+if(document.querySelector('#mapName'))document.querySelector('#mapName').textContent=maps[currentMap].name;
+const steps=[['👋 의창 마을에 왔어요!','여기는 친구들과 과제를 하고 함께 성장하는 우리 마을이에요. 먼저 기본 사용법을 알아볼까요?'],['🏃 걷고 달리기','방향키나 WASD로 움직여요. 휴대폰에서는 왼쪽 조이스틱을 움직여요. R을 누르면 달리기가 켜지고, 다시 누르면 걷기로 돌아와요.'],['🚪 문 앞에서 E','건물의 문 앞에 서서 E 또는 화면의 활동 버튼을 눌러요. 교실에서 나올 때도 문 앞까지 이동해 주세요.'],['📋 오늘의 과제','위쪽 오늘의 과제에서 선생님이 보낸 과제를 확인해요. 내용을 읽고 답을 제출한 뒤 제출 기록에서 확인할 수 있어요.'],['🌱 친구들과 함께','우리 반에서 탐구 게시판에 조사한 자료 링크와 의견을 나눠요. 공동정원도 함께 가꾸고, 가방에서 아이템을 착용해 보세요.']];
+const box=document.createElement('dialog');box.className='studentTutorial';box.setAttribute('aria-label','처음 만나는 의창 마을');document.body.append(box);
+const style=document.createElement('style');style.textContent='.studentTutorial{box-sizing:border-box;width:min(420px,92vw);max-height:85vh;overflow:auto;border:2px solid #54715b;border-radius:20px;padding:24px;background:#fffaf0;color:#294936}.studentTutorial::backdrop{background:#18382b88}.studentTutorial h2{font-size:22px!important;line-height:1.4}.studentTutorial p{line-height:1.8;word-break:keep-all}.studentTutorial button{min-height:44px;padding:10px 16px;margin:5px;border:1px solid #9cae90;border-radius:12px;background:#edf2df;color:#294936}.studentTutorial .next{background:#315e48;color:white}.studentTutorial small{color:#64745c}';document.head.append(style);
+let identity='',checked=false,busy=false,step=0,manual=false,epoch=0;
+const session=()=>window.MoonClass?.session?.()||{};
+function same(uid){const s=session();return s.connected&&s.student&&s.uid===uid;}
+function node(tag,text){const e=document.createElement(tag);e.textContent=text;box.append(e);return e;}
+function render(){box.replaceChildren();node('small',`${step+1} / ${steps.length}`);node('h2',steps[step][0]);node('p',steps[step][1]);const actions=node('div','');const button=(text,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=fn;actions.append(b);return b;};if(step)button('이전',()=>{step--;render();});button(step===steps.length-1?'마을 시작하기':'다음',()=>{if(step<steps.length-1){step++;render();}else finish();},'next');button('안내 그만 보기',finish);node('small','확인한 안내는 다음 로그인부터 자동으로 나오지 않아요.');}
+async function finish(){if(busy)return;if(manual){box.close();return;}const uid=identity,token=epoch;busy=true;for(const b of box.querySelectorAll('button'))b.disabled=true;try{await MoonClass.finishTutorial();if(token!==epoch||!same(uid))return;box.close();}catch{if(token===epoch){node('p','확인 기록을 저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.').setAttribute('role','status');}}finally{if(token===epoch){busy=false;for(const b of box.querySelectorAll('button'))b.disabled=false;}}}
+box.addEventListener('cancel',e=>{e.preventDefault();finish();});
+window.addEventListener('keydown',e=>{if(box.open&&/^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight|KeyW|KeyA|KeyS|KeyD|KeyE|KeyR|ShiftLeft|ShiftRight)$/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();}},true);
+function open(replay=false){manual=replay;step=0;render();if(!box.open)box.showModal();if(typeof schoolStopMoving==='function')schoolStopMoving();}
+async function check(){const s=session(),key=s.connected&&s.student?s.uid:'';if(key!==identity){identity=key;checked=false;busy=false;epoch++;box.close();}if(!key||checked||busy||document.querySelector('dialog[open],#creatorOverlay.open'))return;const token=epoch;busy=true;try{const done=await MoonClass.tutorialDone();if(token!==epoch||!same(key))return;if(document.querySelector('dialog[open],#creatorOverlay.open'))return;checked=true;if(!done)open();}catch{/* Retry only after a later session event or timer tick. */}finally{if(token===epoch)busy=false;}}
+window.addEventListener('moon-class-change',check);setInterval(check,5000);check();
+const help=document.querySelector('.schoolHelp');if(help){const b=document.createElement('button');b.type='button';b.textContent='기본 안내 다시 보기';b.onclick=()=>open(true);help.append(b);}
+})();

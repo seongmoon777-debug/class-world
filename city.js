@@ -2,7 +2,7 @@
 (()=>{'use strict';
 // Keep legacy room IDs and records, but expose exactly one shop on the village map.
 for(let i=portals.plaza.length-1;i>=0;i--)if(['salon','accessory'].includes(portals.plaza[i].to))portals.plaza.splice(i,1);
-const names={classroom:'해솔 교실',library:'책숲 도서관',gym:'튼튼 체육관',lab:'생각 배움터',accessory:'별별 소품집',outfit:'반짝 상점',salon:'단정 미용실'};
+const names={classroom:'의창 교실',library:'봉림 도서관',gym:'팔룡 체육관',lab:'대산 배움터',accessory:'별별 소품집',outfit:'소답 상점',salon:'단정 미용실'};
 const colors={classroom:'#ce6849',library:'#378c88',gym:'#357cb1',lab:'#7760ad',accessory:'#d69231',outfit:'#bd5881',salon:'#659c52'};
 const cv=document.createElement('canvas');cv.width=82*TILE;cv.height=74*TILE;const g=cv.getContext('2d'),T=TILE;
 function box(x,y,w,h,c,r=0){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}
@@ -28,7 +28,7 @@ const river=Array.from({length:59},(_,i)=>[riverX(i+8),i+8]);line(river,'#d3dda9
 for(let y=11;y<64;y+=2.7){line([[riverX(y)-.7,y],[riverX(y)+.3,y]],'#e9faf0aa',3);}
 for(const r of roads){line(r,'#cbb48a',2.3*T);line(r,'#efddb8',2.06*T);line(r,'#f5e5c8',1.6*T);}
 for(const y of [28.7,52]){const x=riverX(y);box((x-2.7)*T,(y-.9)*T,5.4*T,1.8*T,'#b98a56',7);for(let i=0;i<14;i++)box((x-2.65+i*.4)*T,(y-.85)*T,2,1.7*T,'#875f40');for(const dy of [-1,1]){box((x-2.85)*T,(y+dy)*T,5.7*T,8,'#765b3f',3);for(let i=0;i<5;i++)box((x-2.7+i*1.35)*T,(y+dy)*T-13,8,25,'#866544',3);}}
-// Flower gardens and cottage lanes are scenery; personal houses remain in 우리 동네.
+// Flower gardens and cottage lanes are scenery; personal houses remain in 감계 동네.
 for(const [x,y,c]of [[9,33,'#b86651'],[12,43,'#4e8e81'],[20,51,'#bd8751'],[29,57,'#9a6985'],[42,55,'#b56351'],[52,47,'#748a55'],[70,37,'#598b99'],[69,48,'#b7914d']]){oval(x*T,(y+.5)*T,3.3*T,2*T,'#c2d298');cottage(x,y,c);fence(x-2.8,y+1.2,7);for(let k=0;k<7;k++){oval((x+2+k%2*.35)*T,(y+.1+Math.floor(k/2)*.3)*T,7,7,k%2?'#eaa291':'#fff2b7');}}
 for(let i=0;i<90;i++){const a=i*Math.PI*2/90;tree(40+Math.cos(a)*(37.4+(i%2)*.3),36+Math.sin(a)*(33.1+(i%3)*.15),1.1+(i%3)*.2);}
 for(const [x,y]of [[8,25],[11,20],[20,10],[24,12],[39,8],[49,15],[54,19],[55,36],[55,60],[45,62],[36,61],[20,58],[13,48],[73,31],[73,45],[67,57]]){tree(x,y,1.25);tree(x+1.2,y+.5,.85);}
@@ -60,12 +60,12 @@ function building(p){const x=(p.x+.5)*T,y=(p.y+.7)*T,c=colors[p.to],w=p.to==='cl
 for(const p of portals.plaza)if(names[p.to])building(p);
 // Home approach intentionally remains the existing, live neighborhood entrance.
 
-for(const [s,x,y] of [['꽃잎 골목',23,23],['반짝 상점길',17,36],['달빛 광장',31,33.6],['개울 산책길',68,32],['오솔길',45,58]])label(s,x*T,y*T,25,'#586d55');
+for(const [s,x,y] of [['명서 골목',23,23],['소답 상점길',17,36],['명곡 광장',31,33.6],['북면 산책길',68,32],['동읍 오솔길',45,58]])label(s,x*T,y*T,25,'#586d55');
 }
 drawScene();
 CW05_DIM.plaza=[82,74];
 const before=worldBase;worldBase=function(){if(currentMap==='plaza'){ctx.drawImage(cv,0,0);return;}before();};
-maps.plaza.name='달빛 마을';maps.plaza.desc='꽃잎 골목 · 반짝 상점길 · 개울 산책길 · 우리 동네';
+maps.plaza.name='의창 마을';maps.plaza.desc='명서 골목 · 소답 상점길 · 북면 산책길 · 감계 동네';
 for(const p of portals.plaza)if(names[p.to]){p.label=names[p.to];maps[p.to].name=names[p.to];}
 window.MoonCity={version:'0.38.0',names,roads,riverX,dimensions:[82,74],redraw:drawScene};
 const cottageLots=[[9,33],[12,43],[20,51],[29,57],[42,55],[52,47],[70,37],[69,48]];
