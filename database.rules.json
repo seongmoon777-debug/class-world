@@ -817,7 +817,11 @@
     "studentAccounts": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": false
+        ".write": false,
+        "tutorialDone": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().child('loginId').exists() && newData.val() === true",
+          ".validate": "newData.val() === true"
+        }
       }
     }
   }
