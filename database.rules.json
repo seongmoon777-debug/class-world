@@ -141,9 +141,9 @@
                 "$uid": {
                   "$hit": {
                     ".write": "(auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true) && $uid === auth.uid && root.child('classes').child($class).child('tower/config/runId').val() === $run && !data.exists() && newData.exists()",
-                    ".validate": "newData.hasChildren(['floor','version','stats','name','at']) && newData.parent().parent().parent().child('cooldowns').child($uid).child('key').val() === $hit && newData.parent().parent().parent().child('cooldowns').child($uid).child('at').val() === now && newData.parent().parent().parent().parent().parent().child('dailyAttacks').child($uid).child('key').val() === $hit && newData.parent().parent().parent().parent().parent().child('dailyAttacks').child($uid).child('runId').val() === $run && newData.parent().parent().parent().parent().parent().child('dailyAttacks').child($uid).child('at').val() === now && (!root.child('classes').child($class).child('tower/dailyAttacks').child($uid).child('at').exists() || root.child('classes').child($class).child('tower/dailyAttacks').child($uid).child('at').val() < (now - ((now + 32400000) % 86400000)))",
+                    ".validate": "newData.hasChildren(['floor','version','round','stats','name','at']) && newData.parent().parent().parent().child('cooldowns').child($uid).child('key').val() === $hit && newData.parent().parent().parent().child('cooldowns').child($uid).child('at').val() === now && newData.parent().parent().parent().parent().parent().child('dailyAttacks').child($uid).child('key').val() === $hit && newData.parent().parent().parent().parent().parent().child('dailyAttacks').child($uid).child('runId').val() === $run && newData.parent().parent().parent().parent().parent().child('dailyAttacks').child($uid).child('at').val() === now && (!root.child('classes').child($class).child('tower/dailyAttacks').child($uid).child('at').exists() || root.child('classes').child($class).child('tower/dailyAttacks').child($uid).child('at').val() < (now - 10000))",
                     "floor": {
-                      ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10 && newData.val() % 1 === 0"
+                      ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20 && newData.val() % 1 === 0"
                     },
                     "name": {
                       ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16"
@@ -155,7 +155,7 @@
                       ".validate": false
                     },
                     "version": {
-                      ".validate": "newData.isNumber() && newData.val() === 2"
+                      ".validate": "newData.val() === 3"
                     },
                     "stats": {
                       ".validate": "newData.hasChildren(['observation','persistence','cooperation','knowledge','creativity','vitality'])",
@@ -180,6 +180,9 @@
                       "vitality": {
                         ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30 && newData.val() % 1 === 0"
                       }
+                    },
+                    "round": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
                     }
                   }
                 }
@@ -218,7 +221,7 @@
           "dailyAttacks": {
             "$uid": {
               ".write": "((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true)) && auth.uid === $uid && newData.exists()",
-              ".validate": "newData.hasChildren(['runId','key','at']) && (!data.exists() || data.child('at').val() < (now - ((now + 32400000) % 86400000))) && newData.parent().parent().child('config/runId').val() === newData.child('runId').val() && newData.parent().parent().child('runs').child(newData.child('runId').val()).child('hits').child($uid).child(newData.child('key').val()).child('at').val() === now",
+              ".validate": "newData.hasChildren(['runId','key','at']) && (!data.exists() || data.child('at').val() < (now - 10000)) && newData.parent().parent().child('config/runId').val() === newData.child('runId').val() && newData.parent().parent().child('runs').child(newData.child('runId').val()).child('hits').child($uid).child(newData.child('key').val()).child('at').val() === now",
               "runId": {
                 ".validate": "newData.isString() && newData.val().matches(/^[-A-Za-z0-9_]{20}$/)"
               },
