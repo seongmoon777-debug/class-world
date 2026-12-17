@@ -44,17 +44,35 @@
    }catch(e){if(user?.uid===u.uid){render();if(!root.open)root.showModal();say(e.message?.includes('계정의')?e.message:'학급에 연결하지 못했어요. 다시 로그인하거나 선생님께 알려 주세요.');}}
   });
  }
- function stop(){generation++;offs.splice(0).forEach(fn=>fn());if(timer)clearInterval(timer);timer=null;if(presence){sdk.remove(presence).catch(()=>{});presence=null;}approved=false;connected=false;remote={};teacherRoster={};rosterReady=false;rosterFailed=false;for(const k of CW05.remote.keys())if(k.startsWith('net:'))CW05.remote.delete(k);open.textContent='🌐 온라인 학급';window.dispatchEvent(new Event('moon-class-change'));}
+ function stop(){generation++;offs.splice(0).forEach(fn=>fn());if(timer)clearInterval(timer);timer=null;if(presence){sdk.remove(sdk.child(presence.parent,liveSlot||presence.key)).catch(()=>{});presence=null;}approved=false;connected=false;remote={};teacherRoster={};rosterReady=false;rosterFailed=false;for(const k of CW05.remote.keys())if(k.startsWith('net:'))CW05.remote.delete(k);open.textContent='🌐 온라인 학급';window.dispatchEvent(new Event('moon-class-change'));}
  function avatar(){const a=currentAvatar(),out={};for(const k of ['hair','face','hairColor','cloth','acc','shoes'])out[k]=Number.isInteger(a[k])&&a[k]>=0&&a[k]<=20?a[k]:0;out.gender=a.gender==='girl'?'girl':'boy';return out;}
  function drawPeers(){
   const ids=new Set();if(!connected||!member())return;
   for(const [uid,sessions] of Object.entries(remote)){if(uid===user.uid)continue;for(const [sid,p] of Object.entries(sessions||{})){
    if(!p||Date.now()-p.at>20000||p.map!==currentMap||p.page!==(currentMap==='neighborhood'?campusPage:0))continue;
-   const id='net:'+uid+':'+sid;ids.add(id);const old=CW05.remote.get(id)||{rx:p.x,ry:p.y,phase:0};CW05.remote.set(id,{...old,...p,name:String(p.name||'친구').replace(/^Lv\.\d+ /,''),id,last:Date.now()});
+   const match=/^([-_a-zA-Z0-9]{20})~pet([12])$/.exec(sid);
+   const petStage=match?Number(match[2]):0;
+   const id='net:'+uid+':'+(match?match[1]:sid);ids.add(id);const old=CW05.remote.get(id)||{rx:p.x,ry:p.y,phase:0};CW05.remote.set(id,{...old,...p,petStage,
+    petFlash:old.companion===p.companion&&petStage>old.petStage?performance.now():old.companion===p.companion?old.petFlash:null,
+    name:String(p.name||'친구').replace(/^Lv\.\d+ /,''),id,last:Date.now()});
   }}
   for(const k of CW05.remote.keys())if(k.startsWith('net:')&&!ids.has(k))CW05.remote.delete(k);
  }
- async function send(){if(!connected||!member()||!presence||document.hidden||Date.now()-lastSent<500)return;lastSent=Date.now();await sdk.set(presence,{name:presenceName(),map:currentMap,x:player.x,y:player.y,dir:CW05.facing||'down',moving:!!CW05.moving,companion:window.MoonAnimals?.activeId()||'',av:avatar(),page:currentMap==='neighborhood'?campusPage:0,at:sdk.serverTimestamp()});}
+ // One active slot per session. Atomic moves keep the presence payload backward compatible.
+ let liveSlot=null;
+ function slotKey(key,stage){return stage===1||stage===2?key+'~pet'+stage:key;}
+ async function send(){
+  if(!connected||!member()||!presence||document.hidden||Date.now()-lastSent<500)return;
+  lastSent=Date.now();
+  const companion=window.MoonAnimals?.activeId()||'';
+  const key=slotKey(presence.key,companion?window.MoonAnimals?.activeStage?.():0);
+  const data={name:presenceName(),map:currentMap,x:player.x,y:player.y,dir:CW05.facing||'down',moving:!!CW05.moving,companion,av:avatar(),page:currentMap==='neighborhood'?campusPage:0,at:sdk.serverTimestamp()};
+  if(key===liveSlot)return sdk.set(sdk.child(presence.parent,key),data);
+  const change={[key]:data};
+  if(liveSlot)change[liveSlot]=null;
+  liveSlot=key;
+  return sdk.update(presence.parent,change);
+ }
  function displayName(){return studentProfile?.id||(sessionStorage.getItem('moon-online-name')||'친구').slice(0,16);}
  function lockStudent(profile){const role=document.querySelector('#role'),choice=document.querySelector('#studentChoice');role.disabled=!!profile;choice.disabled=!!profile;if(profile){role.value='student';choice.value='학생 '+profile.number;role.dispatchEvent(new Event('change'));choice.dispatchEvent(new Event('change'));}}
 
@@ -62,11 +80,14 @@
   if(timer||token!==generation||!member())return;
   // Local test-tab presence must not mix with an authenticated class.
   if(cw05Channel){cw05Channel.close();cw05Channel=null;}CW05.remote.clear();
-  const p=sdk.push(ref(base()+'/presence/'+user.uid));presence=p;
+  const p=sdk.push(ref(base()+'/presence/'+user.uid));let epoch=0;presence=p;liveSlot=null;lastSent=0;
   offs.push(sdk.onValue(ref(base()+'/presence'),s=>{if(token===generation)remote=s.val()||{};},()=>{stop();render();say('학급 연결이 해제됐어요. 다시 입장해 주세요.');}));
   offs.push(sdk.onValue(ref('.info/connected'),async s=>{
-   if(token!==generation)return;connected=s.val()===true;open.textContent=connected?'🟢 학급 연결됨':'🌐 재연결 중';window.dispatchEvent(new Event('moon-class-change'));
-   if(connected){try{await sdk.onDisconnect(p).remove();if(token===generation)await send();}catch{if(token===generation){connected=false;say('공유 연결을 설정하지 못했어요.');}}}
+   if(token!==generation)return;const attempt=++epoch,online=s.val()===true;connected=false;open.textContent=online?'🟢 학급 연결됨':'🌐 재연결 중';if(!online)window.dispatchEvent(new Event('moon-class-change'));
+   if(online){try{
+    await Promise.all([0,1,2].map(stage=>sdk.onDisconnect(sdk.child(p.parent,slotKey(p.key,stage))).remove()));
+    if(token===generation&&attempt===epoch&&presence===p){connected=true;window.dispatchEvent(new Event('moon-class-change'));await send();}
+   }catch{if(token===generation&&attempt===epoch){connected=false;say('공유 연결을 설정하지 못했어요.');}}}
    else{remote={};for(const k of CW05.remote.keys())if(k.startsWith('net:'))CW05.remote.delete(k);}
   }));
   timer=setInterval(()=>{drawPeers();send().catch(()=>{if(token===generation){stop();render();say('연결이 끊겼어요. 다시 입장해 주세요.');}});},100);
@@ -116,7 +137,7 @@
   }
  }
  open.onclick=()=>{render();root.showModal();if(!sdk)act(async()=>{await init();render();});};root.addEventListener('close',()=>{pressed.clear();});
- window.addEventListener('pagehide',()=>{if(presence)sdk.remove(presence).catch(()=>{});});
+ window.addEventListener('pagehide',()=>{if(presence)sdk.remove(sdk.child(presence.parent,liveSlot||presence.key)).catch(()=>{});});
  style.textContent+=`body.studentAuthGate #creatorOverlay{visibility:hidden!important}#onlineSchool.studentGate{width:min(420px,92vw);padding:26px;box-shadow:0 18px 60px #112e3b33}#onlineSchool.studentGate h2{font-size:22px!important;margin:0 0 22px}#onlineSchool.studentGate label{display:block;font-size:13px!important;font-weight:700;color:#355346}#onlineSchool.studentGate input{font-size:15px!important;min-height:44px;border:1px solid #bacab2;border-radius:8px;margin:7px 0 16px}#onlineSchool.studentGate .studentLoginButton{width:100%;min-height:44px!important;font-size:14px!important;background:#315d4a;color:#fff5d3;border:0;margin:4px 0 16px}#onlineSchool.studentGate summary{font-size:12px;cursor:pointer;color:#677e68}#onlineSchool.studentGate .notice{font-size:11px!important;color:#73806d}`;
  window.MoonClass={
   session:()=>({uid:user?.uid||'',code,name:displayName(),owner:owner(),student:!!studentProfile,connected:connected&&member()}),
