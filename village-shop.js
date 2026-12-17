@@ -19,13 +19,7 @@ window.MoonSignReady=new Promise(resolve=>{link.onerror=()=>resolve(false);link.
 /* Stable village plots; purchases share the existing atomic coin/save transaction. */
 (()=>{'use strict';
 const tiers=[null,{name:'포근 초가집',cost:500,roof:'#c4a14e',wall:'#f2deaf'},{name:'숲속 나무집',cost:800,roof:'#538575',wall:'#c69666'},{name:'꽃담 벽돌집',cost:1200,roof:'#b85752',wall:'#f1c3aa'},{name:'달빛 이층집',cost:2000,roof:'#686ca8',wall:'#e8e1fb'}];
-const oldSolid=solid,plots=[];let seed=39017,selected=null;
-const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-function roadDistance(x,y){let best=Infinity;for(const road of MoonCity.roads)for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i],dx=c-a,dy=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));best=Math.min(best,Math.hypot(x-a-t*dx,y-b-t*dy));}return best;}
-// Fixed seed and geometry make plot IDs stable across reloads and devices.
-const before=currentMap;currentMap='plaza';
-for(let i=0;i<15000&&plots.length<30;i++){const x=Math.round(7+rand()*66),y=Math.round(9+rand()*53);if(plots.some(p=>Math.hypot(x-p.x,y-p.y)<6)||roadDistance(x,y)<3.4||roadDistance(x,y)>8)continue;if(portals.plaza.some(p=>Math.hypot(x-p.x,y-p.y)<6))continue;let clear=true;for(let a=-2;a<=2;a+=.5)for(let b=-3;b<=2;b+=.5)if(oldSolid(x+a,y+b))clear=false;if(clear)plots.push({id:'village-'+plots.length,x,y});}
-currentMap=before;
+const oldSolid=solid,plots=MoonCity.plots;let selected=null;
 const decorated=p=>!!(p.houseName||p.wallColor||p.roof||p.decor?.length||Object.keys(p.layout||{}).length);
 let legacyNames=[];try{const key='moonschool-housing-legacy-v1',saved=localStorage.getItem(key);legacyNames=saved?JSON.parse(saved):Object.keys(campusData.students).filter(n=>decorated(campusData.students[n]));if(!saved)localStorage.setItem(key,JSON.stringify(legacyNames));}catch{legacyNames=[];}
 const legacy=(p,n=actorName())=>!p.homestead&&legacyNames.includes(n)&&decorated(p);
@@ -42,9 +36,11 @@ priorHome(teacher);const text=[...campusPanel.querySelectorAll('p')].find(e=>e.t
 homeVisitMine=function(){campusOwner=actorName();selected=campusPerson().homestead?.plot||null;campusOpen('home');schoolPanelOpen(true);};renderQuick();
 const previousInteract=interact;interact=function(){if(currentMap==='plaza'){const l=plots.find(p=>Math.hypot(player.x-p.x,player.y-(p.y+1.3))<1.9);if(l){open(l.id);return;}}return previousInteract();};
 solid=function(x,y){if(oldSolid(x,y))return true;return currentMap==='plaza'&&plots.some(l=>ownerOf(l.id)&&Math.abs(x-l.x)<1.35&&y>l.y-1.7&&y<l.y+.1);};
-const previousWorld=worldBase;worldBase=function(){previousWorld();if(currentMap!=='plaza')return;ctx.save();for(const [i,l] of plots.entries()){const owner=ownerOf(l.id),p=owner?campusPerson(owner):null,h=p?.homestead,t=h?tiers[h.level]:null,x=l.x*TILE,y=l.y*TILE;rounded(x-86,y-95,172,159,15,'#d3cd9b');ctx.strokeStyle='#b2a678';ctx.lineWidth=2;ctx.setLineDash([8,7]);ctx.strokeRect(x-78,y-87,156,143);ctx.setLineDash([]);
+const previousWorld=worldBase;worldBase=function(){previousWorld();if(currentMap!=='plaza')return;ctx.save();for(const [i,l] of plots.entries()){const owner=ownerOf(l.id),p=owner?campusPerson(owner):null,h=p?.homestead,t=h?tiers[h.level]:null,x=l.x*TILE,y=l.y*TILE;const near=Math.hypot(player.x-l.x,player.y-l.y-1.3)<2.6;
+rounded(x-83,y-91,166,154,18,t?'#d8dbac':'#b4cf96');
+ctx.strokeStyle='#89a975';ctx.lineWidth=2;ctx.setLineDash([7,9]);ctx.beginPath();ctx.roundRect(x-77,y-85,154,142,15);ctx.stroke();ctx.setLineDash([]);
 if(t){ctx.fillStyle='rgba(43,55,43,.18)';ctx.beginPath();ctx.ellipse(x,y+8,65,16,0,0,Math.PI*2);ctx.fill();const height=h.level===4?100:62;rounded(x-52,y-height,104,height,5,p.wallColor||t.wall);ctx.fillStyle=t.roof;ctx.beginPath();ctx.moveTo(x-67,y-height+4);ctx.quadraticCurveTo(x-45,y-height-40,x,y-height-47);ctx.quadraticCurveTo(x+45,y-height-40,x+67,y-height+4);ctx.closePath();ctx.fill();if(h.level===1){ctx.strokeStyle='#e8cd81';for(let j=-48;j<=48;j+=12){ctx.beginPath();ctx.moveTo(x+j*.6,y-height-29);ctx.lineTo(x+j,y-height+1);ctx.stroke();}}rounded(x-12,y-34,24,34,5,'#75513d');rounded(x-39,y-45,19,22,3,'#a9e2e5');rounded(x+20,y-45,19,22,3,'#a9e2e5');if(h.level===4){rounded(x-32,y-84,23,23,3,'#a9e2e5');rounded(x+10,y-84,23,23,3,'#a9e2e5');}for(const [id,cell] of Object.entries(p.layout||{})){const item=CAMPUS_DECOR.find(a=>a.id===id&&!a.roof);if(item)txt(item.icon,x-65+(cell%6)*26,y+25+Math.floor(cell/6)*9,16,'#3f5143');}}
-else{txt('🌱',x,y-33,28,'#426945');rounded(x-61,y-14,122,34,6,'#fff9df');txt('집터 '+(i+1)+' · 500 MC',x,y+7,13,'#465847');}
+else{rounded(x-4,y-15,8,40,3,'#986c43');rounded(x-44,y-38,88,36,8,'#fff8dd');txt('집터 '+(i+1),x,y-14,18,'#365541');if(near){rounded(x-45,y+24,90,30,8,'#fff8dd');txt('500 MC',x,y+45,16,'#365541');}}
 if(t){rounded(x-74,y+45,148,25,5,'#fff8e3');txt((p.houseName||owner)+(owner===actorName()?' · 내 집':''),x,y+63,13,'#3b5042');}if(Math.hypot(player.x-l.x,player.y-l.y-1.3)<1.9)txt('E · '+(t?'집 꾸미기':'집터 보기'),x,y+91,16,'#284837');}ctx.restore();};
 window.MoonHousing={plots,tiers,buy,upgrade,open,legacy,ownerOf,version:'0.39.0'};
 })();
