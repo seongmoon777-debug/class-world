@@ -25,9 +25,9 @@
   const n=nodes.find(n=>n.id===id);if(!n||currentMap!==MAP||distance(n)>1.2)return {error:'수집물 가까이 다가가 주세요.'};
   if(level()<(n.level||1))return {error:'레벨 2가 되면 열 수 있어요.'};
   return transact((p,s,name,d)=>{if(d.picked.includes(id))return {error:'오늘 이미 주웠어요.'};d.picked.push(id);p.forgeStones=(p.forgeStones||0)+1;
-   const coins=n.stat===undefined?(id==='bonus'?10:5):0;s.coins[name]=(Number(s.coins[name])||0)+coins;s.xp[name]=(Number(s.xp[name])||0)+10;
+   const coins=n.stat===undefined?(id==='bonus'?10:5):0;s.coins[name]=(Number(s.coins[name])||0)+coins;const friendXP=window.MoonAnimalCore?.forestBonus(p.animalFriends)||0;s.xp[name]=(Number(s.xp[name])||0)+10+friendXP;
    if(n.stat!==undefined){const k=stats[n.stat];p.exploration.shards[k]=(Number(p.exploration.shards[k])||0)+1;}
-   return {message:n.name+' 획득! 강화석 +1 · '+(coins?coins+' MC · ':'')+'10 XP'+(n.stat!==undefined?' · 조각 3개마다 능력치 +1':'')};
+   return {message:n.name+' 획득! 강화석 +1 · '+(coins?coins+' MC · ':'')+'10 XP'+(friendXP?' · 동물 친구 +'+friendXP+' XP':'')+(n.stat!==undefined?' · 조각 3개마다 능력치 +1':'')};
   });
  }
  function answer(){if(window.MoonLearning&&!MoonLearning.require('숲 탐험'))return {error:'오늘의 학습을 먼저 마쳐 주세요.'};if(currentMap!==MAP||distance(guardian)>1.5)return {error:'숲의 안내자에게 다가가 주세요.'};return transact((p,s,name,d)=>{if(d.done)return {error:'오늘의 수집 도전을 마쳤어요.'};if(d.picked.length<3)return {error:'수집물 3개를 먼저 찾아 주세요.'};d.done=true;d.step=3;s.xp[name]=(Number(s.xp[name])||0)+40;s.coins[name]=(Number(s.coins[name])||0)+20;if(!p.decor.includes('lamp'))p.decor.push('lamp');return {message:'수집 도전 완료! 20 MC · 40 XP'};});}
