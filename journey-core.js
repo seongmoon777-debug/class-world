@@ -54,8 +54,26 @@
  }
  function earned(catalog,m){return catalog.filter(t=>t.source!=='treasure'&&(m[t.metric]||0)>=t.target).map(t=>t.id);}
  function growth(m){return {observation:Math.min(3,Math.floor(m.places/3)+Math.floor(m.walk/200)),persistence:Math.min(3,Math.floor(m.completed/5)+Math.floor(m.streak/3)),cooperation:Math.min(3,Math.floor(m.reviewed/3)+Math.floor(m.polls/3)),knowledge:0,creativity:0,vitality:Math.min(2,Math.floor(m.walk/150))};}
- function bonuses(record={}){const b=Object.fromEntries(keys.map(k=>[k,0]));const t=titles.find(t=>t.id===record.title&&record.titles?.includes(t.id));if(t)b[t.stat]+=t.bonus;for(const id of [...new Set(record.equipment||[])].slice(0,2)){const i=items.find(i=>i.id===id&&record.items?.includes(id));if(i)b[i.stat]+=i.bonus;}return b;}
- const api={keys,titles,items,streak,evidence,earned,growth,bonuses};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.MoonJourneyCore=api;
+ const sets=[
+  ['첫걸음','compass','boots','observation',2],
+  ['꾸준한 아침','shield','stone','persistence',2],
+  ['마음 배달부','friend-cup','badge','cooperation',2],
+  ['숲속 서재','lantern','crystal','knowledge',2],
+  ['구름 작가','quill','cloud-spool','creativity',2],
+  ['바람 산책','map','wind-wheel','vitality',2],
+  ['밤의 관측자','star-glass','north-star','observation',3],
+  ['굳은 다짐','anchor','stone-turtle','persistence',3],
+  ['평화의 종','silver-bell','dove-seal','cooperation',3],
+  ['잊힌 문자','rune-book','rune-cube','knowledge',3],
+  ['꿈의 연주','muse-harp','dream-music','creativity',3],
+  ['바다의 숨결','spring-water','wave-conch','vitality',3]
+ ].map(([name,a,b,stat,bonus])=>({name,ids:[a,b],stat,bonus}));
+ function activeSet(r={}){
+  const slots=[...new Set(r.equipment||[])].slice(0,2);
+  return sets.find(s=>s.ids.every(id=>slots.includes(id)&&r.items?.includes(id)));
+ }
+ function bonuses(record={}){const b=Object.fromEntries(keys.map(k=>[k,0]));const t=titles.find(t=>t.id===record.title&&record.titles?.includes(t.id));if(t)b[t.stat]+=t.bonus;for(const id of [...new Set(record.equipment||[])].slice(0,2)){const i=items.find(i=>i.id===id&&record.items?.includes(id));if(i)b[i.stat]+=i.bonus;}const set=activeSet(record);if(set)b[set.stat]+=set.bonus;return b;}
+ const api={keys,titles,items,streak,evidence,earned,growth,bonuses,sets,activeSet};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.MoonJourneyCore=api;
 })(typeof window!=='undefined'?window:globalThis);
 
 
