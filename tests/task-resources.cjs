@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {parse}=require('../src/domain/task-resources.js');
+assert.equal(parse('평소 과제').items.length,0);
+const video='https://youtu.be/abcdefghijk?t=32&list=a';
+const r=parse('자료 ('+video+').\n'+video+' https://example.org/wiki/A_(B)');
+assert.deepEqual(r.items,[{href:video,host:'youtu.be',video:true},{href:'https://example.org/wiki/A_(B)',host:'example.org',video:false}]);
+assert.equal(parse('https://www.youtube.com/watch?v=123').items[0].video,true);
+assert.equal(parse('https://www.youtube.com.fake.example/watch').items[0].video,false);
+assert.equal(parse('http://bad.test https://user:pass@bad.test https:///bad.test javascript:alert(1) data:text/html,test www.bad.test').items.length,0);
+assert.equal(parse('https://예시.한국/공부').items[0].href,new URL('https://예시.한국/공부').href);
+const many=parse(Array.from({length:7},(_,i)=>'https://example.org/'+i).join('\n'));
+assert.equal(many.items.length,5);
+assert.equal(many.extra,2);
+assert.equal(parse('https://example.org/a?x=1&y=2#go').items[0].href,'https://example.org/a?x=1&y=2#go');
+console.log('task resources OK');
