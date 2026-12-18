@@ -1,5 +1,3 @@
-// Uses the real classroom UI and online task methods. The in-memory Firebase double
-// does not enforce server rules or authenticate accounts. No external traffic.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path');
 (async()=>{
  const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome'});
@@ -32,7 +30,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  role.value=owner()?'teacher':'student';
  const snap=v=>({val:()=>v,exists:()=>v!==null}),subs=new Map();
  window.notify=async key=>{for(const [k,f] of subs)if(key===k||key.startsWith(k+'/'))f(snap(await readDB(k)))};
- const sdk={get:async k=>snap(await readDB(k)),set:writeDB,serverTimestamp:Date.now,push:p=>p+'/task1',
+ const sdk={get:async k=>snap(await readDB(k)),set:writeDB,serverTimestamp:Date.now,push:p=>({key:'task1'}),
  onValue:(k,f)=>{subs.set(k,f);readDB(k).then(v=>f(snap(v)));return ()=>subs.delete(k)}};
  const MoonClass={session:()=>({uid:user.uid,owner:owner(),code:'demo',connected:true}),roster:()=>[{uid:'alice',name:'A'},{uid:'bob',name:'B'}],${methods}};
  `});
@@ -47,6 +45,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await teacher.getByLabel('학생에게 할 일').fill('https://youtu.be/abcdefghijk https://example.org/test');
  await click(teacher,'과제 보내기');
  await click(a,'열기');
+ assert.equal(db.learning.tasks,undefined);
+ assert.equal(db.learning.privateTasks.alice.p_task1.targetUid,'alice');
+ assert.equal(await a.locator('iframe').count(),0);
+ await click(a,'1. 여기서 영상 보기');
+ assert.equal(await a.locator('iframe').getAttribute('src'),'https://www.youtube-nocookie.com/embed/abcdefghijk?playsinline=1');
+ await click(a,'영상 닫기');
+ await a.locator('dialog').waitFor({state:'detached'});
  assert.equal(await b.getByText('시험 과제').count(),0);
  assert.equal(await a.locator('a.taskResource').count(),2);
  assert.equal(await a.locator('a.taskResource').last().getAttribute('href'),'https://example.org/test');
@@ -60,7 +65,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await teacher.getByLabel('답장 · alice').fill('잘했어요');
  await click(teacher,'확인·답장 저장');
  await a.getByText(/선생님 확인 · 잘했어요/).waitFor();
- assert.equal(db.learning.submissions.task1.alice.body,'학생 답안');
+ assert.equal(db.learning.submissions.p_task1.alice.body,'학생 답안');
  console.log('three browser contexts: targeted UI, links, draft, submission, reply OK (simulated Firebase)');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
