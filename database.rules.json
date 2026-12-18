@@ -851,6 +851,27 @@
               }
             }
           }
+        },
+        "rewardClaims": {
+          "$uid": {
+            ".read": "((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true)) && auth.uid === $uid && root.child('classes').child($class).child('info/owner').val() !== auth.uid",
+            "$kind": {
+              ".write": "((auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child(auth.uid).child('classCode').val() === $class))) && (root.child('classes').child($class).child('info/owner').val() === auth.uid || root.child('classes').child($class).child('members').child(auth.uid).val() === true)) && auth.uid === $uid && root.child('classes').child($class).child('info/owner').val() !== auth.uid && newData.exists() && ($kind === 'attendance' || $kind === 'level') && (!data.exists() || newData.child('through').val() > data.child('through').val())",
+              ".validate": "newData.hasChildren(['through','from','token']) && newData.child('from').val() <= newData.child('through').val() && (!data.exists() || newData.child('from').val() >= data.child('through').val()) && (($kind === 'attendance' && newData.child('through').val() === ((now + 32400000 - ((now + 32400000) % 86400000)) / 86400000) && newData.child('from').val() >= newData.child('through').val() - 1) || ($kind === 'level' && newData.child('from').val() >= 1 && newData.child('through').val() >= 2 && newData.child('through').val() <= 1000000))",
+              "through": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0"
+              },
+              "from": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0"
+              },
+              "token": {
+                ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f-]{36}$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
         }
       }
     },

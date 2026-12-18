@@ -40,7 +40,7 @@ function render(){if(rendering)return;rendering=true;try{
  if(view==='tasks'||view==='records'){taskList(dailyCard,view==='records');return;}
  const person=campusPerson(),r=progress(),attended=!!person.attendance?.[day];
  const attendance=cw09El('div','todayAttendance','',dailyCard);cw09El('strong','',attended?'✓ 오늘 출석 완료':'오늘도 반가워요!',attendance);
- if(!attended)cw09Button(attendance,'출석하기 · 5 MC',()=>{const result=campusAttendance('😐 보통이에요','');feedback=result?.error||result?.message||'출석 완료!';render();});
+ if(!attended)cw09Button(attendance,'출석하기 · 5 MC',async()=>{const result=await campusAttendance('😐 보통이에요','');feedback=result?.error||result?.message||'출석 완료!';render();});
  const bar=cw09El('div','todayProgress','',dailyCard);cw09El('strong','',r.complete?'오늘 할 일을 모두 마쳤어요!':'오늘 할 일 '+r.count+' / 3 완료',bar);const meter=cw09El('progress','','',bar);meter.max=3;meter.value=r.count;meter.setAttribute('aria-label','오늘의 필수 학습 완료 수');
  if(!r.complete)cw09El('p','todayHint','아래에서 아직 하지 않은 과제를 시작해 보세요.',dailyCard);
  for(const [id,label,hint,destination] of steps){const row=cw09El('article','todayStep'+(r[id]?' done':''),'',dailyCard),copy=cw09El('div','','',row);cw09El('strong','',(r[id]?'✓ ':steps.findIndex(x=>x[0]===id)+1+'. ')+label,copy);cw09El('small','',r[id]?'오늘 완료':hint,copy);const b=cw09Button(row,r[id]?'완료':currentMap===destination?'시작하기':'입구로 가기',()=>actStep(id,destination));b.disabled=r[id];}

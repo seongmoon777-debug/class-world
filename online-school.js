@@ -1,4 +1,4 @@
-/* Optional online layer. Existing local activities and economy are never uploaded. */
+/* Optional online layer. Balances and private activity content remain local. */
 (() => {
  'use strict';
  if(new URLSearchParams(location.search).has('visit')) return;
@@ -140,6 +140,15 @@
  window.addEventListener('pagehide',()=>{if(presence)sdk.remove(sdk.child(presence.parent,liveSlot||presence.key)).catch(()=>{});});
  style.textContent+=`body.studentAuthGate #creatorOverlay{visibility:hidden!important}#onlineSchool.studentGate{width:min(420px,92vw);padding:26px;box-shadow:0 18px 60px #112e3b33}#onlineSchool.studentGate h2{font-size:22px!important;margin:0 0 22px}#onlineSchool.studentGate label{display:block;font-size:13px!important;font-weight:700;color:#355346}#onlineSchool.studentGate input{font-size:15px!important;min-height:44px;border:1px solid #bacab2;border-radius:8px;margin:7px 0 16px}#onlineSchool.studentGate .studentLoginButton{width:100%;min-height:44px!important;font-size:14px!important;background:#315d4a;color:#fff5d3;border:0;margin:4px 0 16px}#onlineSchool.studentGate summary{font-size:12px;cursor:pointer;color:#677e68}#onlineSchool.studentGate .notice{font-size:11px!important;color:#73806d}`;
  window.MoonClass={
+  claimReward:async request=>{
+   if(!connected||!member()||owner()||user?.uid!==request.uid||code!==request.code)throw Error('학급 연결이 필요해요.');
+   const token=generation,location=ref(base()+'/rewardClaims/'+user.uid+'/'+request.kind);
+   const result=await sdk.runTransaction(location,old=>MoonRewardClaims.advance(old,request),{applyLocally:false});
+   if(token!==generation||user?.uid!==request.uid||code!==request.code)throw Error('계정이 변경됐어요.');
+   const receipt=result.snapshot.val();
+   if(!receipt||receipt.through<request.through)throw Error('보상 기록을 다시 확인해 주세요.');
+   return receipt;
+  },
   session:()=>({uid:user?.uid||'',code,name:displayName(),owner:owner(),student:!!studentProfile,connected:connected&&member()}),
   tutorialDone:async()=>{if(!connected||!studentProfile)throw Error('학생 로그인 후 이용해 주세요.');const token=generation,result=await sdk.get(ref('studentAccounts/'+user.uid+'/tutorialDone'));if(token!==generation)throw Error('계정이 변경됐어요.');return result.val()===true;},
   finishTutorial:async()=>{if(!connected||!studentProfile)throw Error('학생 로그인 후 이용해 주세요.');const token=generation;await sdk.set(ref('studentAccounts/'+user.uid+'/tutorialDone'),true);if(token!==generation)throw Error('계정이 변경됐어요.');},
