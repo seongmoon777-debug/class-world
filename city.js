@@ -80,7 +80,7 @@ function building(p){const x=(p.x+.5)*T,y=(p.y+.7)*T,c=colors[p.to],w=p.to==='cl
  box(x-w/2-16,y-130,w+32,10,'#384c46',3);
  box(x+w*.25,y-207,18,49,'#a66d54',3);for(const dx of [-w*.32,w*.32]){box(x+dx-20,y-98,40,45,'#fffdf0',4);box(x+dx-16,y-94,32,35,'#6cb6c8',2);box(x+dx-1,y-94,3,35,'#f9f2dc');box(x+dx-16,y-77,32,3,'#f9f2dc');box(x+dx-24,y-49,48,9,'#b67e53',3);for(let i=-1;i<=1;i++){oval(x+dx+i*13,y-51,8,8,'#649957');oval(x+dx+i*13,y-57,5,5,i%2?'#eeac9d':'#fff0b1');}}
  box(x-24,y-61,48,61,'#47655d',5);box(x-17,y-53,34,47,'#a7c8b6',3);oval(x+11,y-24,3,3,'#fbe7a2');box(x-30,y,60,7,'#fffae9',2);
- const title=names[p.to];g.font='600 25px "Noto Sans KR","Malgun Gothic",sans-serif';const tw=Math.max(164,g.measureText(title).width+36);box(x-tw/2-3,y-127,tw+6,45,'#92734e',10);box(x-tw/2,y-125,tw,39,'#fff9e9',8);label(title,x,y-105,25,'#294237');
+
  if(p.to==='classroom'){box(x-25,y-225,50,45,'#fff5d9',6);oval(x,y-203,17,17,'#384f51');oval(x,y-203,14,14,'#fff9e5');line([[x/T,(y-213)/T],[x/T,(y-203)/T],[(x+8)/T,(y-200)/T]],'#384f51',3);}
  if(p.to==='library'){for(let i=0;i<6;i++)box(x-38+i*13,y-167,9,22,['#ffe6a1','#df997c','#abcda5'][i%3],2);}
  if(p.to==='gym'){oval(x,y-158,18,18,'#f1ba64');line([[(x-17)/T,(y-158)/T],[(x+17)/T,(y-158)/T]],'#87604a',2);}
@@ -93,7 +93,10 @@ for(const p of portals.plaza)if(names[p.to])building(p);
 }
 drawScene();
 CW05_DIM.plaza=[82,74];
-const before=worldBase;worldBase=function(){if(currentMap==='plaza'){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(cv,0,0);ctx.restore();return;}before();};
+const before=worldBase;worldBase=function(){if(currentMap==='plaza'){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(cv,0,0);
+for(const p of portals.plaza)if(names[p.to]){
+ MoonSigns.sign((p.x+.5)*T,(p.y+.7)*T-105,names[p.to],{min:16,size:25,max:22,border:2,pad:12});
+}ctx.restore();return;}before();};
 maps.plaza.name='의창 마을';maps.plaza.desc='명서 골목 · 소답 상점길 · 북면 산책길 · 감계 동네';
 for(const p of portals.plaza)if(names[p.to]){p.label=names[p.to];maps[p.to].name=names[p.to];}
 window.MoonCity={version:'0.58.0',plots,names,roads,riverX,dimensions:[82,74],redraw:drawScene};

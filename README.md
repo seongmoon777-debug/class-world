@@ -6,6 +6,9 @@
 
 `node tests/player-save.cjs` 및 Chrome과 Playwright 환경의 `node tests/player-save-browser.cjs`로 검사한다.
 
+## 마을 글씨
+건물과 안내판은 배경을 확대·축소한 후 화면 해상도에 맞춰 그린다. 주요 표지 글씨는 최소 14px, 건물 이름은 16px 이상으로 유지한다. 긴 집 이름은 표지에서만 줄인다. 확대 설정, 지도 좌표, 상호작용과 저장 데이터는 유지한다. Chrome과 Playwright에서 `node tests/map-signs.cjs`로 확인한다.
+
 ## 모험 장비 그림
 상점과 가방, 캐릭터가 같은 그림 함수를 사용한다. 왼쪽 위에서 들어오는 빛과 테두리, 소재별 반사광을 적용한다. 모자와 옷은 방향에 맞춰 장식을 옮기고 신발과 무기는 발과 손을 따라간다. 기존 장비 번호, 강화, 가격, 저장 키와 권한은 유지한다. 장비 64종과 걷기·달리기 장면은 Chrome에서 `node tests/gear-art.cjs`로 확인한다.
 
