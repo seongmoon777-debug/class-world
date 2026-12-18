@@ -6,6 +6,11 @@
 
 `node tests/player-save.cjs` 및 Chrome과 Playwright 환경의 `node tests/player-save-browser.cjs`로 검사한다.
 
+## 초롱이의 부탁
+학생 모드에서 오늘의 학습을 마치고 더보기 → 초롱이의 부탁을 연다. 도서관과 체육관에 도착하면 같은 메뉴로 단서를 푼다. 레벨 2부터 광장에서 주남 비밀 습지로 들어간다. 인접 칸이나 방향키로 반딧불 셋을 모아 둥지로 간다. 완료 보상은 최초 강화석 3개다. 대화 단계는 저장하며 도중에 지도를 닫으면 그 판은 초기화한다. 다른 기기는 최신 버전에서 클라우드 기록을 불러온다.
+
+검사는 `node tests/secret-trail.cjs`, `node tests/secret-trail-browser.cjs`와 기존 player-save 검사 두 개를 사용한다. 브라우저 검사는 Chrome과 Playwright에서 가상 학생·교사로 수행한다.
+
 ## 실내 안내와 상점
 지도와 실내에서 봉림 도서관, 팔룡 체육관, 소답 상점 이름을 통일한다. 도서관과 체육관 안내 문구는 room-type.js에서 관리한다. 상점은 기존 구매 절차를 유지하며 작은 화면에서 구매 버튼을 제목 아래로 배치한다.
 
