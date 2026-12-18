@@ -95,5 +95,6 @@ const style=document.createElement('style');style.textContent='.animalAlbum{box-
 .animalAlbum .animalDetail p{color:#456050;font-size:13px;margin:7px 0}.animalAlbum .petActions{display:flex;gap:6px;flex-wrap:wrap}.animalAlbum .petActions button{background:#285b49;color:white;min-height:40px;flex:auto}
 .animalAlbum .animalDetail .petFeedback{background:#ffedbb;color:#664621;padding:9px;border-radius:10px}
 `;document.head.append(style);
+window.addEventListener('moon-day-change',()=>{if(album.open){const top=album.scrollTop;render();album.scrollTop=top;}});
 window.MoonAnimals={core,paint,activeStage:()=>core.forestBonus(profile()),activeId:()=>$('#role').value==='student'&&profile().owned?.[profile().active]?profile().active:'',befriend,starter,equip,open:openAlbum};refresh();
 })();
