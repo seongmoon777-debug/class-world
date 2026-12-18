@@ -1,10 +1,15 @@
 # 문스쿨 CLASS WORLD
 초등학생이 과제를 확인하고 친구와 마을을 탐험하는 학급 플랫폼이다. [운영 사이트](https://seongmoon777-debug.github.io/class-world/)
 
+## 학생 클라우드 이어하기
+배부받은 학생 아이디로 원래 기기에서 더보기 → ☁ 이어하기 → 이 기기 기록으로 시작을 누른다. 변경 사항을 4초마다 확인한다. 기기를 바꾸기 전 지금 저장을 눌러 저장 완료를 확인한다. 새 기기에서 같은 아이디로 로그인해 클라우드 기록 불러오기 → 교체하고 이어하기를 누른다. 잔액을 합치지 않는다. 전송 실패 시 기기 기록을 유지하고 최신 기록을 확인한다. Google 로그인과 교사 계정은 대상에서 제외한다. 동시 플레이와 서버 기반 재화 검증은 지원하지 않는다.
+
+`node tests/player-save.cjs` 및 Chrome과 Playwright 환경의 `node tests/player-save-browser.cjs`로 검사한다.
+
 ## 능력치와 문코인
 🔍 관찰 · 🛡️ 인내 · 🤝 유대 · 📘 지능 · 💡 영감 · ❤️ 체력
 
-레벨당 10 MC, 하루 출석 5 MC를 유지한다. 소답 상점 생활 탭에서 오늘 남은 판매 가능액을 확인한다. 하루 30 MC를 초과하는 물품은 내일 판매할 수 있다. 출석과 레벨 보상은 같은 학급의 같은 계정에서 최초 승인 기기만 받는다. 수령 여부는 Firebase에 저장하며 문코인 잔액과 소비는 브라우저마다 별도다. 업데이트 후 기존 기기에서 먼저 로그인한다. 새 버전에서는 학급 연결 후 출석하고, 저장에 실패하면 같은 기기에서 다시 시도한다. node tests/reward-claims.cjs와 Chrome 및 Playwright로 node tests/reward-devices.cjs를 실행한다. node tests/economy-65.cjs와 Playwright 및 Chrome 환경의 node tests/stat-icons.cjs로 검사한다.
+레벨당 10 MC, 하루 출석 5 MC를 유지한다. 소답 상점 생활 탭에서 오늘 남은 판매 가능액을 확인한다. 하루 30 MC를 초과하는 물품은 내일 판매할 수 있다. 출석과 레벨 보상은 같은 학급의 같은 계정에서 최초 승인 기기만 받는다. 수령 여부는 Firebase에 저장한다. 클라우드 이어하기를 시작하기 전에는 문코인 잔액과 소비가 브라우저마다 별도다. 업데이트 후 기존 기기에서 먼저 로그인한다. 새 버전에서는 학급 연결 후 출석하고, 저장에 실패하면 같은 기기에서 다시 시도한다. node tests/reward-claims.cjs와 Chrome 및 Playwright로 node tests/reward-devices.cjs를 실행한다. node tests/economy-65.cjs와 Playwright 및 Chrome 환경의 node tests/stat-icons.cjs로 검사한다.
 
 ## 하루가 바뀌는 시점
 출석·과제 날짜·동물 먹이는 한국 자정에 바뀐다. 계속 열어 둔 화면은 자정과 복귀 때 확인한다. 기기 시간이 정확해야 하며 지난 날짜 보상은 자동 지급하지 않는다. 날짜와 보상은 node tests/school-clock.cjs, Chrome과 Playwright 환경에서 도감 갱신은 node tests/school-clock-browser.cjs로 확인한다.

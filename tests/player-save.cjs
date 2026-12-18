@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict'),core=require('../src/domain/player-save.js');
+const s={name:'demo',uid:'a',code:'room'};
+const wallet={coins:{demo:120,b:180},avatars:{demo:{hair:2,gender:'girl'}},owned:{demo:{cloth:[0,1]}},xp:{demo:320},rewards:{'teacher-ledger|room|a':{total:40,name:'demo'}},answers:{demo:'private'},profiles:{demo:{nickname:'private'}}};
+const person={attendance:{today:{note:'private'}},xpCurveV1:60,levelRewardsThrough:4,journey:{items:['gem'],equipment:['gem'],growth:{knowledge:2}},equipment:{items:['gear-hat-1'],equipped:{hat:'gear-hat-1'},ranks:{'gear-hat-1':3}},animalFriends:{active:'friend-01',owned:{'friend-01':{bond:50,metAt:5}},days:{20200:{0:'friend-01'}}},idleLife:{bag:{berry:4},fishing:{id:'carp',started:1,ready:2}},towerLoot:{'room|a|22':true,'room|b|private':true}};
+const json=core.pack(wallet,person,s);
+assert.ok(!json.includes('private')&&!json.includes('demo'));
+const record=core.next(null,0,json,1);
+assert.equal(core.next(record,0,json,2),undefined);
+assert.equal(core.next(record,1,json,2).revision,2);
+assert.equal(core.next({...record,version:2},1,json,2),undefined);
+const w=structuredClone(wallet),p={attendance:{today:{note:'local'}}};
+w.coins.demo=150;core.restore(w,p,s,json);
+assert.equal(w.coins.demo,120);assert.equal(w.coins.b,180);
+assert.equal(w.xp.demo,320);assert.equal(p.xpCurveV1,60);
+assert.equal(p.equipment.ranks['gear-hat-1'],3);
+assert.equal(p.animalFriends.owned['friend-01'].bond,50);
+assert.equal(p.attendance.today.note,'local');
+assert.equal(core.pack(w,p,s),json);
+assert.throws(()=>core.read('{}'));assert.throws(()=>core.read(json.replace('"coins":120','"coins":-1')));
+const rule=require('../database.rules.json').rules.classes.$class.playerSaves.$uid;
+const tree={classes:{room:{members:{a:true,b:true}}},studentAccounts:{a:{classCode:'room'},b:{classCode:'room'}}};
+const snap=v=>({child:k=>snap(k.split('/').reduce((x,y)=>x?.[y],v)),val:()=>v??null,exists:()=>v!=null,hasChildren:ks=>ks.every(k=>v?.[k]!=null)});
+const allow=(expr,uid,save,old,provider='password')=>Function('root','auth','$class','$uid','newData','data','return ('+expr+')')(snap(tree),uid?{uid,token:{firebase:{sign_in_provider:provider}}}:null,'room','a',snap(save),snap(old));
+for(const r of [rule['.read'],rule['.write']]){
+ assert.equal(allow(r,'a',record),true);
+ for(const uid of ['b',null,'other'])assert.equal(allow(r,uid,record),false);
+ assert.equal(allow(r,'a',record,null,'google.com'),false);
+}
+assert.equal(allow(rule['.write'],'a',null,record),false);
+assert.equal(allow(rule['.validate'],'a',record,null),true);
+assert.equal(allow(rule['.validate'],'a',record,record),false);
+console.log('privacy, roundtrip, legacy fields, permissions, conflict OK');

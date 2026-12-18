@@ -108,7 +108,7 @@
  function watchTeacher(token){offs.push(sdk.onValue(ref(base()+'/roster'),s=>{if(token===generation){teacherRoster=s.val()||{};rosterReady=true;rosterFailed=false;window.dispatchEvent(new Event('moon-roster-change'));}},()=>{if(token===generation){rosterFailed=true;window.dispatchEvent(new Event('moon-roster-change'));}}));offs.push(sdk.onValue(ref(base()+'/requests'),s=>{if(token!==generation)return;const box=root.querySelector('[data-requests]');if(!box)return;box.replaceChildren();for(const [uid,r] of Object.entries(s.val()||{})){const line=el('p',r.name,box);btn('참여 승인',async()=>{await sdk.set(ref(base()+'/members/'+uid),true);await sdk.remove(ref(base()+'/requests/'+uid));say('참여를 승인했어요.');},line);}},()=>{}));}
  function render(){
   root.replaceChildren();if(user)btn('닫기',()=>root.close());el('h2',user?'온라인 학급':'문스쿨 로그인');
-  if(user)el('p','공유: 캐릭터·학급 공지·새 과제·제출물·게시판. 집·실내외 꾸미기는 같은 학급에 공유됩니다. 출석·문코인·이전 과제 기록은 이 기기에 저장됩니다.').className='notice';
+  if(user)el('p','공유: 캐릭터·학급 공지·새 과제·제출물·게시판. 집·실내외 꾸미기는 같은 학급에 공유됩니다. 학생 아이디의 레벨·문코인·아이템은 더보기 → 이어하기에서 저장할 수 있어요.').className='notice';
   if(!user){
    const id=field('아이디',9);id.autocomplete='username';id.placeholder='MSCHOOL01';id.autocapitalize='characters';id.spellcheck=false;
    const password=field('비밀번호',128);password.type='password';password.autocomplete='current-password';password.placeholder='배부받은 비밀번호';
@@ -139,7 +139,26 @@
  open.onclick=()=>{render();root.showModal();if(!sdk)act(async()=>{await init();render();});};root.addEventListener('close',()=>{pressed.clear();});
  window.addEventListener('pagehide',()=>{if(presence)sdk.remove(sdk.child(presence.parent,liveSlot||presence.key)).catch(()=>{});});
  style.textContent+=`body.studentAuthGate #creatorOverlay{visibility:hidden!important}#onlineSchool.studentGate{width:min(420px,92vw);padding:26px;box-shadow:0 18px 60px #112e3b33}#onlineSchool.studentGate h2{font-size:22px!important;margin:0 0 22px}#onlineSchool.studentGate label{display:block;font-size:13px!important;font-weight:700;color:#355346}#onlineSchool.studentGate input{font-size:15px!important;min-height:44px;border:1px solid #bacab2;border-radius:8px;margin:7px 0 16px}#onlineSchool.studentGate .studentLoginButton{width:100%;min-height:44px!important;font-size:14px!important;background:#315d4a;color:#fff5d3;border:0;margin:4px 0 16px}#onlineSchool.studentGate summary{font-size:12px;cursor:pointer;color:#677e68}#onlineSchool.studentGate .notice{font-size:11px!important;color:#73806d}`;
+ function playerSlot(){
+  if(!connected||!studentProfile||!member()||!user||owner()||code!==studentProfile.classCode||actorName()!=='학생 '+studentProfile.number)return null;
+  return {name:actorName(),code,uid:user.uid,key:code+'|'+user.uid};
+ }
+ function saveRef(key){
+  if(playerSlot()?.key!==key)throw Error('학생 아이디로 다시 연결해 주세요.');
+  return ref(base()+'/playerSaves/'+user.uid);
+ }
  window.MoonClass={
+  playerSlot,
+  readPlayer:async key=>(await sdk.get(saveRef(key))).val(),
+  writePlayer:async(key,revision,payload)=>{
+   const target=saveRef(key);
+   const result=await sdk.runTransaction(target,old=>{
+    if(playerSlot()?.key!==key)return;
+    return MoonPlayerSave.next(old|| (revision?{version:1,revision}:null),revision,payload,sdk.serverTimestamp());
+   },{applyLocally:false});
+   if(!result.committed)throw Error('다른 기기에서 저장했어요. 최신 기록을 확인해 주세요.');
+   return result.snapshot.val();
+  },
   claimReward:async request=>{
    if(!connected||!member()||owner()||user?.uid!==request.uid||code!==request.code)throw Error('학급 연결이 필요해요.');
    const token=generation,location=ref(base()+'/rewardClaims/'+user.uid+'/'+request.kind);
