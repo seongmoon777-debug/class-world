@@ -872,6 +872,28 @@
               }
             }
           }
+        },
+        "playerSaves": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child($uid).child('classCode').val() === $class && root.child('classes').child($class).child('members').child($uid).val() === true",
+            ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'password' && root.child('studentAccounts').child($uid).child('classCode').val() === $class && root.child('classes').child($class).child('members').child($uid).val() === true && newData.exists()",
+            ".validate": "newData.hasChildren(['version','revision','payload','updated']) && newData.child('version').val() === 1 && ((!data.exists() && newData.child('revision').val() === 1) || (data.child('version').val() === 1 && newData.child('revision').val() === data.child('revision').val() + 1))",
+            "version": {
+              ".validate": "newData.isNumber()"
+            },
+            "revision": {
+              ".validate": "newData.isNumber()"
+            },
+            "updated": {
+              ".validate": "newData.val() === now"
+            },
+            "payload": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 96000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
         }
       }
     },
