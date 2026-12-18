@@ -1,0 +1,22 @@
+/* Limit overrides to learning controls in the two reading rooms. */
+:root body.readingRoom :is(#knowledgeStudy,.learningWorksheet,.hubCard,.hubPost,.hubNav,.todayTask,.todayStep,.studyEntry) {
+  font-size:15px!important; line-height:1.65!important; word-break:keep-all; overflow-wrap:anywhere;
+}
+:root body.readingRoom :is(#knowledgeStudy,.learningWorksheet,.hubCard,.hubPost,.hubNav,.todayTask,.todayStep) :is(button,input,textarea,select,summary,label,p,strong,small,h2,h3) {
+  font-size:15px!important; line-height:1.6!important; letter-spacing:normal!important;
+  overflow-wrap:anywhere; min-width:0;
+}
+:root body.readingRoom :is(#knowledgeStudy,.learningWorksheet,.hubCard,.hubPost,.todayTask,.todayStep) :is(strong,summary,h2,h3) {
+  font-weight:600!important;
+}
+:root body.readingRoom :is(#knowledgeStudy,.learningWorksheet,.hubCard) :is(h2,h3,.studyQuestion) {
+  font-size:18px!important; line-height:1.55!important; color:#203f35;
+}
+:root body.readingRoom :is(#knowledgeStudy,.hubCard,.hubPost,.todayTask,.todayStep) :is(.studyNote,.hubHint,.hubStatus,small) {
+  font-size:14px!important; color:#475b50;
+}
+:root body.readingRoom :is(#knowledgeStudy,.hubCard,.hubNav,.todayTask,.todayStep) button {
+  height:auto!important; white-space:normal; padding:8px 10px!important;
+}
+:root body.readingRoom #knowledgeStudy .studyChoice {font-size:16px!important;color:#243e38}
+:root body.readingRoom :is(#knowledgeStudy,.hubCard) :is(input,textarea,select) {font-size:16px!important}

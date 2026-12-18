@@ -6,6 +6,9 @@
 
 `node tests/player-save.cjs` 및 Chrome과 Playwright 환경의 `node tests/player-save-browser.cjs`로 검사한다.
 
+## 교실과 배움터 글씨
+실내 배경을 그린 뒤 칠판, 좌석 번호, 출구 글씨를 화면 해상도에 맞춰 표시한다. 긴 수업 제목은 두 줄까지 보여 주고 원문은 보존한다. 교실과 배움터의 과제 및 탐구 문제에만 읽기용 서식을 적용한다. 방 이동·상호작용 좌표와 저장 방식은 그대로 유지한다. Chrome과 Playwright에서 `node tests/room-type.cjs`로 확인한다.
+
 ## 마을 글씨
 건물과 안내판은 배경을 확대·축소한 후 화면 해상도에 맞춰 그린다. 주요 표지 글씨는 최소 14px, 건물 이름은 16px 이상으로 유지한다. 긴 집 이름은 표지에서만 줄인다. 확대 설정, 지도 좌표, 상호작용과 저장 데이터는 유지한다. Chrome과 Playwright에서 `node tests/map-signs.cjs`로 확인한다.
 
