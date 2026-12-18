@@ -28,6 +28,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  const a=page.locator('a.taskResource').first();
  assert.equal(await a.getAttribute('target'),'_blank');
  assert.equal(await a.getAttribute('rel'),'noopener noreferrer');
+ assert.equal(await page.locator('iframe').count(),0);
+ await click('1. 여기서 영상 보기');
+ assert.equal(await page.locator('iframe').getAttribute('src'),'https://www.youtube-nocookie.com/embed/abcdefghijk?playsinline=1');
+ await click('영상 닫기');
+ await page.locator('dialog').waitFor({state:'detached'});
  const answer=page.getByLabel('과제 답변');
  await answer.fill('초안');
  await a.focus();

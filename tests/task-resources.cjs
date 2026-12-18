@@ -13,3 +13,9 @@ assert.equal(many.items.length,5);
 assert.equal(many.extra,2);
 assert.equal(parse('https://example.org/a?x=1&y=2#go').items[0].href,'https://example.org/a?x=1&y=2#go');
 console.log('task resources OK');
+
+const {embed}=require('../src/domain/task-resources.js');
+for(const path of ['watch?v=abcdefghijk','shorts/abcdefghijk','embed/abcdefghijk','live/abcdefghijk'])assert.ok(embed('https://www.youtube.com/'+path).includes('/embed/abcdefghijk?'));
+assert.ok(embed(video).endsWith('start=32'));
+assert.equal(embed('https://youtube.com.evil.example/watch?v=abcdefghijk'),'');
+assert.equal(embed('https://youtu.be/abcd'),'');
