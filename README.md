@@ -6,6 +6,9 @@
 
 `node tests/player-save.cjs` 및 Chrome과 Playwright 환경의 `node tests/player-save-browser.cjs`로 검사한다.
 
+## 모험 장비 그림
+상점과 가방, 캐릭터가 같은 그림 함수를 사용한다. 왼쪽 위에서 들어오는 빛과 테두리, 소재별 반사광을 적용한다. 모자와 옷은 방향에 맞춰 장식을 옮기고 신발과 무기는 발과 손을 따라간다. 기존 장비 번호, 강화, 가격, 저장 키와 권한은 유지한다. 장비 64종과 걷기·달리기 장면은 Chrome에서 `node tests/gear-art.cjs`로 확인한다.
+
 ## 능력치와 문코인
 메인 화면에서 관찰은 돋보기, 인내는 방패, 유대는 두 친구, 지능은 책, 영감은 전구, 체력은 하트로 표시한다. 기기별 이모지 차이를 줄이기 위해 직접 그린 SVG를 쓴다. Chrome과 Playwright 환경에서 `node tests/stat-icons.cjs`로 확인한다.
 
