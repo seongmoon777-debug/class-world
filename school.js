@@ -1,7 +1,7 @@
 /* MoonSchool 0.9.4: additive migration; existing save keys and records stay intact. */
 'use strict';
 const SCHOOL_KINDS = {text:'짧은 답·의견',reading:'독서 기록',quiz:'학습 퀴즈',poll:'학급 투표',check:'실천 체크리스트'};
-const schoolToday = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const schoolToday = () => globalThis.MoonSchoolClock?.dateKey() ?? new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const schoolKey = a => a.daily ? a.id+'@'+schoolToday() : a.id;
 // Read all supported types on reload and on same-browser storage events.
 cw09Load = function(){

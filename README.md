@@ -1,6 +1,9 @@
 # 문스쿨 CLASS WORLD
 초등학생이 과제를 확인하고 친구와 마을을 탐험하는 학급 플랫폼이다. [운영 사이트](https://seongmoon777-debug.github.io/class-world/)
 
+## 하루가 바뀌는 시점
+출석·과제 날짜·동물 먹이는 한국 자정에 바뀐다. 계속 열어 둔 화면은 자정과 복귀 때 확인한다. 기기 시간이 정확해야 하며 지난 날짜 보상은 자동 지급하지 않는다. 날짜와 보상은 node tests/school-clock.cjs, Chrome과 Playwright 환경에서 도감 갱신은 node tests/school-clock-browser.cjs로 확인한다.
+
 ## 개별 과제 마감
 교사 운영함 → 과제 관리에서 마감을 누른다. 기존 답안과 답장은 제출 확인에서 볼 수 있다. 마감은 추가 제출을 차단한다.
 
