@@ -2,6 +2,19 @@
 (()=>{'use strict';if(new URLSearchParams(location.search).has('visit'))return;
 let sharedUnavailable=false;
 const answers=new Map();
+let movie=null;
+function playLesson(src,link){
+ movie?.close();
+ const dialog=cw09El('dialog','lessonMovie','',document.body);
+ movie=dialog;dialog.setAttribute('aria-label','과제 영상');
+ dialog.onclose=()=>{dialog.remove();if(movie===dialog)movie=null;};
+ button(dialog,'영상 닫기',()=>dialog.close());
+ const frame=cw09El('iframe','','',dialog);
+ frame.title='과제 유튜브 영상';frame.allowFullscreen=true;
+ frame.referrerPolicy='strict-origin';frame.src=src;
+ cw09El('small','','재생이 안 되면 유튜브에서 열어 보세요.',dialog);
+ dialog.append(link.cloneNode(true));dialog.showModal();
+}
 function resources(box,text,preview=false){
  const {items,extra,rejected}=window.MoonResources?.parse(text)||{items:[]};
  if(!items.length&&!preview)return;
@@ -14,6 +27,8 @@ function resources(box,text,preview=false){
    link.title=href;
    cw09El('span','',(i+1)+'. '+(video?'▶ 유튜브 열기':'자료 열기')+' ↗',link);
    cw09El('small','',host,link);
+   const src=video&&window.MoonResources.embed?.(href);
+   if(src)button(group,(i+1)+'. 여기서 영상 보기',()=>playLesson(src,link));
   });
  }
  if(preview){
@@ -32,7 +47,7 @@ async function act(fn){if(busy)return;busy=true;try{await fn();status='저장했
 function choose(id){selected=id;stopRows();const task=tasks[id];if(!task)return render();const token=generation;try{rowOff=MoonClass.watchLearningRows(id,task.kind,data=>{if(token!==generation||selected!==id)return;rows=data;renderUnlessEditing();},failed);reviewOff=MoonClass.watchLearningReviews(id,data=>{if(token!==generation||selected!==id)return;reviews=data;renderUnlessEditing();},failed);}catch(e){failed(e);}render();}
 function failed(){sharedUnavailable=true;renderUnlessEditing();}
 function renderUnlessEditing(){if(!dailyCard.contains(document.activeElement)||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))render();}
-function connect(){const s=sess(),key=s.connected?s.code+'|'+s.uid+'|'+s.owner:'';if(key===connection)return;connection=key;answers.clear();sharedUnavailable=false;draft={title:'',prompt:'',due:'',targetUid:'',publishAt:''};generation++;taskOff?.();taskOff=null;stopRows();tasks={};selected='';status='';if(!key)return render();const token=generation;try{taskOff=MoonClass.watchLearningTasks(data=>{if(token!==generation)return;tasks=data;sharedUnavailable=false;if(selected&&!tasks[selected]){selected='';stopRows();}renderUnlessEditing();},failed);}catch(e){failed(e);}render();}
+function connect(){const s=sess(),key=s.connected?s.code+'|'+s.uid+'|'+s.owner:'';if(key===connection)return;movie?.close();connection=key;answers.clear();sharedUnavailable=false;draft={title:'',prompt:'',due:'',targetUid:'',publishAt:''};generation++;taskOff?.();taskOff=null;stopRows();tasks={};selected='';status='';if(!key)return render();const token=generation;try{taskOff=MoonClass.watchLearningTasks(data=>{if(token!==generation)return;tasks=data;sharedUnavailable=false;if(selected&&!tasks[selected]){selected='';stopRows();}renderUnlessEditing();},failed);}catch(e){failed(e);}render();}
 function oldMakeForm(parent){const d=cw09El('details','hubCard','',parent);cw09El('summary','','＋ 과제·의견 주제 만들기',d);const title=cw09Field(d,'제목','input','',60),prompt=cw09Field(d,'안내 내용','textarea','',2000),kind=cw09Field(d,'공개 범위','select');for(const [v,t]of [['assignment','개인 과제 · 제출물은 선생님만 확인'],['discussion','의견 게시판 · 같은 학급에 공개']]){const o=cw09El('option','',t,kind);o.value=v;}const due=cw09Field(d,'과제 날짜','input',schoolToday());due.type='date';button(d,'게시하기',()=>act(async()=>{const id=await MoonClass.createLearningTask({title:title.value,prompt:prompt.value,kind:kind.value,due:due.value});tab=kind.value==='discussion'?'board':'tasks';selected='';status='게시했어요.';}));}
 let draft={title:'',prompt:'',due:'',targetUid:'',publishAt:''};
 function makeForm(parent){
@@ -71,6 +86,10 @@ const oldStageRefresh=cw09RefreshStage;cw09RefreshStage=function(...args){const 
 window.addEventListener('moon-class-change',connect);window.addEventListener('moon-roster-change',renderUnlessEditing);for(const id of ['role','studentChoice'])$('#'+id).addEventListener('change',()=>{render();});
 const style=cw09El('style');style.textContent='.hubNav{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.hubCard{border:1px solid #cbd4ba;border-radius:12px;padding:13px;margin:12px 0;background:#fffdf3}.hubCard summary{cursor:pointer;font-weight:bold}.hubHint,.hubStatus{font-size:13px;line-height:1.6;color:#4e6553}.hubButton{padding:9px 12px;min-height:40px;border:1px solid #98ad8a;background:#eff3e4;color:#36553e;border-radius:9px;margin:4px 4px 4px 0}.hubCard textarea,.hubCard input,.hubCard select{box-sizing:border-box;width:100%;margin:7px 0 12px;min-height:40px}.hubCard textarea{min-height:110px}.hubBoard{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.hubPost{background:#fff2c8;border:1px solid #decf9f;border-radius:10px;padding:14px;margin:8px 0;overflow-wrap:anywhere}.hubPost small{display:block;color:#6c7058;font-size:11px;margin-top:5px}.hubPost:nth-child(3n+2){background:#e7f0dc}.hubPost:nth-child(3n){background:#f4e4db}.hubReview{font-size:13px;color:#365b3d}.hubLegacy{margin:10px 0}.hubCard .cw09Form{margin:10px 0!important}';document.head.append(style);
 style.textContent+=`
+.lessonMovie{width:min(680px,92vw);box-sizing:border-box;border:0;border-radius:16px;padding:14px;background:#fffef7;color:#224535}
+.lessonMovie::backdrop{background:#112c32b0}
+.lessonMovie iframe{display:block;border:0;width:100%;aspect-ratio:16/9;min-height:200px;margin:10px 0;background:#111}
+.lessonMovie small{display:block;margin-bottom:8px}
 .taskResources{display:grid;gap:6px;margin:8px 0 12px;font-size:13px;overflow-wrap:anywhere}
 .taskResources small{font-size:12px;line-height:1.55;color:#415756}
 .taskResource{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:10px 12px;border-radius:10px;background:#edf7f1;border:1px solid #9ccab8;color:#134d40;font-weight:700;text-decoration:none;min-height:44px;box-sizing:border-box}
