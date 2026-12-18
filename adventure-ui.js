@@ -1,7 +1,7 @@
 /* Presentation only: retain activity IDs, reward transactions and saved records. */
 (() => {
  'use strict';
- const stats={observation:['관찰','🔭','관찰력 · 숨은 단서를 찾아요'],persistence:['인내','🛡️','끈기 · 포기하지 않고 도전해요'],cooperation:['유대','🔗','협력 · 친구와 힘을 모아요'],knowledge:['지능','📖','지식 · 퀴즈로 배움을 쌓아요'],creativity:['영감','✨','창의력 · 읽고 쓰며 상상해요'],vitality:['체력','⚡','활력 · 출석과 운동으로 성장해요']};
+ const stats={observation:['관찰','🔍','관찰력 · 숨은 단서를 찾아요'],persistence:['인내','🛡️','끈기 · 포기하지 않고 도전해요'],cooperation:['유대','🤝','협력 · 친구와 힘을 모아요'],knowledge:['지능','📘','지식 · 퀴즈로 배움을 쌓아요'],creativity:['영감','💡','창의력 · 읽고 쓰며 상상해요'],vitality:['체력','❤️','활력 · 출석과 운동으로 성장해요']};
  for(const [key,[name]] of Object.entries(stats))CAMPUS_STATS[key]=name;
  for(const item of CAMPUS_GEAR){item.desc=item.desc.replace('관찰력','관찰').replace('끈기','인내').replace('협력','유대');}
  const baseGrowth=MoonGrowth.render;
@@ -10,8 +10,10 @@
   Object.entries(campusStats()).forEach(([key,value],i)=>{
    const card=cards[i];if(!card)return;const [name,icon,hint]=stats[key];
    card.replaceChildren();card.title=hint;card.setAttribute('aria-label',`${name} ${value} · ${hint}`);
-   cw09El('span','statIcon',icon,card);const body=cw09El('span','statBody','',card);
-   cw09El('span','statName',name,body);const meter=cw09El('meter','statMeter','',body);meter.min=0;meter.max=8;meter.value=value;meter.setAttribute('aria-label',name);
+   const body=cw09El('span','statBody','',card);
+   const label=cw09El('span','statName','',body);
+   cw09El('span','statIcon',icon,label).setAttribute('aria-hidden','true');
+   cw09El('span','statText',name,label);const meter=cw09El('meter','statMeter','',body);meter.min=0;meter.max=8;meter.value=value;meter.setAttribute('aria-label',name);
    cw09El('strong','',String(value).padStart(2,'0'),card);
   });
   const heading=document.querySelector('.growthHeading strong');if(heading)heading.textContent='Lv. '+MoonForest.level();
@@ -19,7 +21,7 @@
  const growthUpdate=updateCoin;updateCoin=function(...args){const r=growthUpdate(...args);decorateGrowth();return r;};
  MoonGrowth.render=function(){baseGrowth();decorateGrowth();};
  const statGuide=cw09El('details','statGuide','',document.querySelector('.growthDashboard'));
- cw09El('summary','','능력치 안내',statGuide);for(const [, [name,,hint]] of Object.entries(stats))cw09El('p','',name+' — '+hint,statGuide);
+ cw09El('summary','','능력치 안내',statGuide);for(const [, [name,icon,hint]] of Object.entries(stats))cw09El('p','',icon+' '+name+' — '+hint,statGuide);
  // Rendering replaces dashboard children, so restore the guide after each refresh.
  const paintGrowth=decorateGrowth;decorateGrowth=function(){paintGrowth();document.querySelector('.growthDashboard').append(statGuide);};
 

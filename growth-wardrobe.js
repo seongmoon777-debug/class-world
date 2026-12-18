@@ -6,8 +6,29 @@
  const icons={observation:'🔍',persistence:'🌱',cooperation:'🤝',knowledge:'📚',creativity:'🎨',vitality:'💚'};
  const hud=document.createElement('section');hud.className='growthDashboard';hud.setAttribute('aria-label','레벨과 여섯 능력치');document.querySelector('.moonGrowth').after(hud);
  let settling=false;
- function settle(){if(settling||$('#role').value!=='student')return;const lv=MoonForest.level(),paid=Number(campusPerson().levelRewardsThrough)||1;if(lv<=paid)return;settling=true;try{campusTransaction((p,s,name)=>{const current=MoonLevels.current(name,s.xp[name]).level,last=Number(p.levelRewardsThrough)||1;if(current<=last)return {};const bonus=(current-last)*10;p.levelRewardsThrough=current;s.coins[name]=(Number(s.coins[name])||0)+bonus;return {message:'레벨 보상 '+bonus+' MC'};});}finally{settling=false;}}
- function render(){settle();hud.replaceChildren();const growth=MoonLevels.current(),heading=cw09El('div','growthHeading','',hud);cw09El('strong','',`총레벨 ${growth.level}`,heading);const track=cw09El('progress','','',heading);track.max=growth.required;track.value=growth.current;track.setAttribute('aria-label','다음 레벨 경험치');cw09El('span','',`${growth.current}/${growth.required} XP · 레벨업 +10 MC`,heading);const grid=cw09El('div','growthSix','',hud);for(const [key,value] of Object.entries(campusStats())){const card=cw09El('div','growthChip','',grid);cw09El('span','',icons[key]+' '+CAMPUS_STATS[key],card);cw09El('strong','',String(value),card);} }
+ const levelCoins=10;
+ function payLevels(p,s,name){
+  const key='level-paid|'+name;
+  const last=Math.max(1,Number(p.levelRewardsThrough??1),Number(s.rewards?.[key]??1));
+  const current=MoonLevels.current(name,s.xp[name]).level;
+  const balance=Number(s.coins[name]??0);
+  if(![last,current,balance].every(Number.isSafeInteger)||balance<0)return {error:'레벨 보상 기록을 확인해 주세요.'};
+  const bonus=Math.max(0,current-last)*levelCoins;
+  if(!Number.isSafeInteger(balance+bonus))return {error:'문코인 잔액을 확인해 주세요.'};
+  const paid=Math.max(last,current);
+  p.levelRewardsThrough=paid;
+  s.rewards||={};s.rewards[key]=paid;
+  if(bonus)s.coins[name]=balance+bonus;
+  return bonus?{message:'레벨 보상 '+bonus+' MC'}:{};
+ }
+ function settle(){
+  if(settling||$('#role').value!=='student')return;
+  const paid=Number(campusPerson().levelRewardsThrough)||1;
+  if(MoonForest.level()<=paid)return;
+  settling=true;
+  try{campusTransaction(payLevels);}finally{settling=false;}
+ }
+ function render(){settle();hud.replaceChildren();const growth=MoonLevels.current(),heading=cw09El('div','growthHeading','',hud);cw09El('strong','',`총레벨 ${growth.level}`,heading);const track=cw09El('progress','','',heading);track.max=growth.required;track.value=growth.current;track.setAttribute('aria-label','다음 레벨 경험치');cw09El('span','',`${growth.current}/${growth.required} XP · 레벨업 +${levelCoins} MC`,heading);const grid=cw09El('div','growthSix','',hud);for(const [key,value] of Object.entries(campusStats())){const card=cw09El('div','growthChip','',grid);cw09El('span','',icons[key]+' '+CAMPUS_STATS[key],card);cw09El('strong','',String(value),card);} }
  const oldUpdate=updateCoin;updateCoin=function(...args){settle();const r=oldUpdate(...args);render();return r;};document.addEventListener('change',()=>{render();});window.addEventListener('storage',()=>{campusData=campusLoad();render();});
  itemLabels.cloth[5]='햇살 줄무늬옷';itemLabels.cloth[6]='풀잎 탐험옷';clothColors[5]='#f2b52f';clothColors[6]='#2f9d78';itemLabels.acc[4]='반짝 별 모자';
  const presets=[{key:'cloth',index:5,name:'햇살 줄무늬옷',icon:'🌞'},{key:'cloth',index:6,name:'풀잎 탐험옷',icon:'🌿'},{key:'acc',index:4,name:'반짝 별 모자',icon:'⭐'},{key:'shoes',index:1,name:'하늘 운동화',icon:'👟'}];
