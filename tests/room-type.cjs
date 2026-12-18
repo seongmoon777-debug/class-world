@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),path=require('node:path'),fs=require('nod
  await p.setContent('<style>body{margin:0}</style><canvas style="display:block"></canvas><div id="knowledgeStudy"><h3 class="studyQuestion">오늘의 탐구 문제</h3><button class="studyChoice">정답 선택</button></div>');
  await p.addScriptTag({path:path.join(root,'room-type.js')});
  await p.addStyleTag({path:path.join(root,'room-type.css')});
- for(const room of ['classroom','lab']){
+ for(const room of ['classroom','lab','library','gym']){
   const src=html.split('\n').find(l=>l.includes("CW09.art['"+room+"']=")).split("image.src='")[1].split("'")[0];
   for(const z of [.57,1.12,.71]){
    const result=await p.evaluate(async({room,z,src})=>{
@@ -27,6 +27,18 @@ const {chromium}=require('playwright'),path=require('node:path'),fs=require('nod
   }
  }
  assert.ok(await p.evaluate(()=>{MoonRoomType.scope('plaza');return !document.body.classList.contains('readingRoom')}));
- console.log('Two rooms x three zooms, 30 seats, text widths, transform and plaza scope passed');
+ const market=fs.readFileSync(path.join(root,'market.js'),'utf8');
+ new Function(market);
+ await p.setContent('<dialog id="moonMarket" open><h2>소답 상점</h2><p class="marketBalance">내 문코인 100 MC</p><article class="marketCard"><span class="marketIcon">🎒</span><div><strong>새내기 탐험모</strong><small>모자 · 관찰 +1</small></div><button>100 MC 구매</button></article></dialog>');
+ await p.addStyleTag({content:market.split("style.textContent='")[1].split("';")[0]});
+ await p.addStyleTag({path:path.join(root,'room-type.css')});
+ for(const width of [320,390,740]){
+  await p.setViewportSize({width,height:400});
+  assert.ok(await p.evaluate(()=>{
+   const dialog=document.querySelector('dialog'),a=document.querySelector('small').getBoundingClientRect(),b=document.querySelector('button').getBoundingClientRect();
+   return dialog.scrollWidth<=dialog.clientWidth&&(a.bottom<=b.top||a.right<=b.left)
+  }))
+ }
+ console.log('Four rooms x three zooms, 30 seats, text widths, transform and plaza scope passed');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
