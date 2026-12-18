@@ -1,6 +1,11 @@
 # 문스쿨 CLASS WORLD
 초등학생이 과제를 확인하고 친구와 마을을 탐험하는 학급 플랫폼이다. [운영 사이트](https://seongmoon777-debug.github.io/class-world/)
 
+## 능력치와 문코인
+🔍 관찰 · 🛡️ 인내 · 🤝 유대 · 📘 지능 · 💡 영감 · ❤️ 체력
+
+레벨당 10 MC, 하루 출석 5 MC를 유지한다. 소답 상점 생활 탭에서 오늘 남은 판매 가능액을 확인한다. 하루 30 MC를 초과하는 물품은 내일 판매할 수 있다. 보상 기록은 이 브라우저에 저장된다. node tests/economy-65.cjs와 Playwright 및 Chrome 환경의 node tests/stat-icons.cjs로 검사한다.
+
 ## 하루가 바뀌는 시점
 출석·과제 날짜·동물 먹이는 한국 자정에 바뀐다. 계속 열어 둔 화면은 자정과 복귀 때 확인한다. 기기 시간이 정확해야 하며 지난 날짜 보상은 자동 지급하지 않는다. 날짜와 보상은 node tests/school-clock.cjs, Chrome과 Playwright 환경에서 도감 갱신은 node tests/school-clock-browser.cjs로 확인한다.
 
