@@ -60,12 +60,17 @@ function campusTransaction(change){
 }
 function campusAttendance(mood,note){
  if(!['😊 즐거워요','😌 편안해요','😐 보통이에요','😟 걱정돼요','😴 피곤해요'].includes(mood))return {error:'오늘의 기분을 골라 주세요.'};
- return campusTransaction((p,s,name)=>{
+ const saveAttendance=(amount=5)=>campusTransaction((p,s,name)=>{
   const day=schoolToday(),first=!p.attendance[day],mark='campus-attendance|'+name+'|'+day;
   p.attendance[day]={mood,note:String(note||'').trim().slice(0,150),at:Date.now()};
-  if(first&&!s.rewards[mark]){s.coins[name]=(Number(s.coins[name])||0)+5;s.rewards[mark]=true;}
-  return {message:first?'출석했어요! 5 MC를 받았어요.':'오늘의 기분을 수정했어요. 추가 코인은 지급되지 않아요.'};
+  const award=first&&!s.rewards[mark]?amount:0;
+  if(award)s.coins[name]=(Number(s.coins[name])||0)+award;
+  s.rewards[mark]=true;
+  return {message:award?'출석했어요! 5 MC를 받았어요.':first?'출석 완료 · 오늘의 보상은 이미 받았어요.':'오늘의 기분을 수정했어요. 추가 코인은 지급되지 않아요.'};
  });
+ if(typeof window==='undefined'||!window.MoonClass)return saveAttendance();
+ if(!window.MoonPayouts)return {error:'새로고침 후 출석해 주세요.'};
+ return MoonPayouts.attendance(mood,note,saveAttendance);
 }
 function campusBuy(id){
  const item=[...CAMPUS_DECOR,...CAMPUS_GEAR].find(x=>x.id===id);if(!item)return {error:'없는 아이템이에요.'};
@@ -129,7 +134,7 @@ function campusRender(){
   }else{
    const old=campusPerson().attendance[schoolToday()],box=cw09El('div','cw09Form','',campusPanel);cw09El('h3','',old?'오늘 출석 완료 ✓':'오늘도 반가워요!',box);
    const mood=cw09Field(box,'오늘의 기분','select');for(const t of ['😊 즐거워요','😌 편안해요','😐 보통이에요','😟 걱정돼요','😴 피곤해요']){const o=cw09El('option','',t,mood);o.value=t;}mood.value=old?.mood||'😊 즐거워요';
-   const note=cw09Field(box,'선생님께 전하고 싶은 말 (선택)','textarea',old?.note||'',150);cw09Button(box,old?'기분 수정':'출석하기 · 5 MC',()=>campusAct(campusAttendance(mood.value,note.value)),'primary');
+   const note=cw09Field(box,'선생님께 전하고 싶은 말 (선택)','textarea',old?.note||'',150);cw09Button(box,old?'기분 수정':'출석하기 · 5 MC',async()=>campusAct(await campusAttendance(mood.value,note.value)),'primary');
    const replies=campusReplies();cw09El('h3','','💌 선생님 답장 '+replies.length+'개',campusPanel);
    if(!replies.length)cw09El('p','','활동에 참여하면 선생님의 답장을 여기서 볼 수 있어요.',campusPanel);
    for(const {key,rec,title} of replies){const f=cw09El('div','cw09Form','',campusPanel);cw09El('strong','',title,f);cw09El('p','schoolAnswer',rec.feedback,f);}

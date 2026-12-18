@@ -23,6 +23,7 @@
  }
  function settle(){
   if(settling||$('#role').value!=='student')return;
+  if(window.MoonClass){window.MoonPayouts?.level();return;}
   const paid=Number(campusPerson().levelRewardsThrough)||1;
   if(MoonForest.level()<=paid)return;
   settling=true;
