@@ -425,7 +425,7 @@ h1{font-size:23px;letter-spacing:-.3px;line-height:1.3}
   <p class="note">확정한 아이템은 내 옷장에 보관되고, 언제든 무료로 다시 착용할 수 있어요.</p>
  </div>
 </div>
-<script src="room-type.js?v=0.71.0"></script>
+<script src="room-type.js?v=0.72.0"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -451,8 +451,8 @@ function save(){try{localStorage.setItem(dataKey,JSON.stringify(state))}catch(e)
 const maps={
  plaza:{name:'햇살 광장',icon:'🌷',desc:'문스쿨의 시작점! 건물 앞에서 E를 누르면 들어갈 수 있어요.',spawn:[11,9]},
  classroom:{name:'우리 반 교실',icon:'🏫',desc:'오늘의 과제를 만나는 따뜻한 교실입니다.',spawn:[11,11]},
- library:{name:'별빛 도서관',icon:'📚',desc:'책과 퀴즈를 만나는 조용한 공간입니다.',spawn:[11,11]},
- gym:{name:'튼튼 체육관',icon:'🏀',desc:'움직이고 협동하며 성장하는 공간입니다.',spawn:[11,11]},
+ library:{name:'봉림 도서관',icon:'📚',desc:'책과 퀴즈를 만나는 조용한 공간입니다.',spawn:[11,11]},
+ gym:{name:'팔룡 체육관',icon:'🏀',desc:'움직이고 협동하며 성장하는 공간입니다.',spawn:[11,11]},
  lab:{name:'AI 연구소',icon:'🤖',desc:'AI 문제 생성 기능은 향후 연결될 예정입니다.',spawn:[11,11]},
  salon:{name:'달빛 미용실',icon:'💇',desc:'문코인으로 헤어스타일·머리색·표정을 구매해요.',spawn:[11,11]},
  outfit:{name:'꿈꾸는 의상실',icon:'👗',desc:'문코인으로 새 옷을 구매하고 장착해요.',spawn:[11,11]},
@@ -460,8 +460,8 @@ const maps={
 };
 const portals={plaza:[
 {x:4,y:4,to:'classroom',label:'우리 반 교실'},
-{x:11,y:4,to:'library',label:'별빛 도서관'},
-{x:18,y:4,to:'gym',label:'튼튼 체육관'},
+{x:11,y:4,to:'library',label:'봉림 도서관'},
+{x:18,y:4,to:'gym',label:'팔룡 체육관'},
 {x:4,y:12,to:'lab',label:'AI 연구소'},
 {x:11,y:12,to:'salon',label:'달빛 미용실'},
 {x:18,y:12,to:'outfit',label:'꿈꾸는 의상실'},
@@ -891,8 +891,8 @@ cw05SetZoom(CW05.zoom);
 const CW05_DIM={plaza:[44,32]};
 const CW05_PORTALS=[
  {x:7,y:6,to:'classroom',label:'우리 반 교실'},
- {x:22,y:6,to:'library',label:'별빛 도서관'},
- {x:37,y:6,to:'gym',label:'튼튼 체육관'},
+ {x:22,y:6,to:'library',label:'봉림 도서관'},
+ {x:37,y:6,to:'gym',label:'팔룡 체육관'},
  {x:7,y:19,to:'lab',label:'AI 연구소'},
  {x:22,y:19,to:'salon',label:'달빛 미용실'},
  {x:37,y:19,to:'outfit',label:'꿈꾸는 의상실'},
@@ -1903,8 +1903,8 @@ window.CW071_TEST={version:CW071.version,seatCount:cw06Seats.length,art:()=>[CW0
    Graphic rooms are cached. No borrowed game assets or external API calls. */
 const CW08={version:'v0.8-grand-redesign',cache:new Map(),themes:{
   classroom:{label:'햇살 교실',base:'#dbc49e',wall:'#e5d6bc',accent:'#315b43'},
-  gym:{label:'튼튼 체육관',base:'#d9ad70',wall:'#ecdbc1',accent:'#315c56'},
-  library:{label:'별빛 도서관',base:'#c1a17b',wall:'#e1d2b7',accent:'#335440'},
+  gym:{label:'팔룡 체육관',base:'#d9ad70',wall:'#ecdbc1',accent:'#315c56'},
+  library:{label:'봉림 도서관',base:'#c1a17b',wall:'#e1d2b7',accent:'#335440'},
   lab:{label:'AI 연구소',base:'#aab5aa',wall:'#cddcd8',accent:'#255967'},
   salon:{label:'달빛 미용실',base:'#ba9e84',wall:'#e3d4c7',accent:'#784f46'},
   outfit:{label:'꿈꾸는 의상실',base:'#c1ab89',wall:'#eee2d4',accent:'#644d5b'},
@@ -1991,7 +1991,7 @@ function cw08MakeArt(id){
   for(let x of [15*TILE,29*TILE])for(let y of [10*TILE,19*TILE,27*TILE]){round(x-3,y-40,6,49,2,'#445446');round(x-15,y-54,30,15,4,'#a67c4e');round(x-12,y-51,24,12,3,'#ffe3aa');circ(x,y-48,26,23,'#ffdb8132')}
   // buildings align EXACTLY with existing clickable portal coordinates
   const roofs=['#557663','#586c85','#986b4c','#526f75','#856451','#75657d','#99744e'];
-  const names=['우리 반 교실','별빛 도서관','튼튼 체육관','AI 연구소','달빛 미용실','꿈꾸는 의상실','별빛 소품점'];
+  const names=['우리 반 교실','봉림 도서관','팔룡 체육관','AI 연구소','달빛 미용실','꿈꾸는 의상실','별빛 소품점'];
   for(let i=0;i<CW05_PORTALS.length;i++){
    let p=CW05_PORTALS[i],x=(p.x+.5)*TILE,y=(p.y+.5)*TILE,roof=roofs[i];
    // building facade with real layers, rooftop ridges, stone foundations
@@ -2021,7 +2021,7 @@ function cw08MakeArt(id){
     break;
   }
   case 'gym':{
-    interiorBoard('튼튼 체육관','배움도 몸도 함께 성장하는 하루');
+    interiorBoard('팔룡 체육관','배움도 몸도 함께 성장하는 하루');
     // wall stadium markings and scoreboard
     round(371,82,268,76,5,'#305c52');text('DREAM TEAM  ·  FAIR PLAY',505,111,20,'#fff0cf');
     round(438,133,135,41,5,'#152e28');text('HOME   00  :  00   AWAY',507,151,13,'#f4d18a');
@@ -2043,7 +2043,7 @@ function cw08MakeArt(id){
     break;
   }
   case 'library':{
-    interiorBoard('별빛 도서관','책 속의 작은 세계가 열리는 곳');
+    interiorBoard('봉림 도서관','책 속의 작은 세계가 열리는 곳');
     for(let xx of [134,323,642,832]){
      shadow(9);round(xx-56,267,113,252,5,'#695037');clearShadow();round(xx-49,274,99,238,3,'#aa8152');
      for(let rr0=0;rr0<5;rr0++){round(xx-47,306+rr0*40,95,6,2,'#694b32');for(let j=0;j<10;j++){
@@ -2342,7 +2342,7 @@ drawPreview=function(c,av){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.
 // External graphic resource interfaces are lazy-loaded; an inline single-file edition embeds the same assets.
 const cw09PrevWorld=worldBase;
 worldBase=function(){const im=CW09.art[currentMap];if(im&&im.complete&&im.naturalWidth){ctx.save();ctx.filter='none';ctx.drawImage(im,0,0);ctx.restore();
- if(currentMap==='classroom'||currentMap==='lab')MoonRoomType.paint(ctx,currentMap,scale,cw06Lesson.title);
+ if(MoonRoomType.supports(currentMap))MoonRoomType.paint(ctx,currentMap,scale,cw06Lesson.title);
  }else cw09PrevWorld()};
 // Vintage-style restrained navigation labels, while preserving maps and their interaction points.
 const cw09OriginalZone=cw08UpdateZone;
@@ -2371,8 +2371,8 @@ CW09.version='v0.9.1-moonschool';
 CW05_DIM.plaza=[62,58];
 const msPlaces=[
   {x:31,y:12,to:'classroom',label:'우리 반 교실'},
-  {x:43,y:17,to:'library',label:'별빛 도서관'},
-  {x:49,y:28,to:'gym',label:'튼튼 체육관'},
+  {x:43,y:17,to:'library',label:'봉림 도서관'},
+  {x:49,y:28,to:'gym',label:'팔룡 체육관'},
   {x:43,y:40,to:'lab',label:'AI 연구소'},
   {x:19,y:40,to:'salon',label:'달빛 미용실'},
   {x:13,y:28,to:'outfit',label:'의상실'},
@@ -2816,7 +2816,7 @@ window.MOON_STYLE1_TEST={version:'0.9.3-style1',ready:()=>MOON_STYLE1.loaded,fai
 <script src="learning-core.js?v=0.32.0"></script>
 <script src="learning.js?v=0.35.0"></script>
 <script src="navigation.js?v=0.70.0"></script>
-<script src="market.js?v=0.54.0"></script>
+<script src="market.js?v=0.72.0"></script>
 <script src="today.js?v=0.66.0"></script>
 <script src="village-theme.js?v=0.53.0"></script>
 <script src="village-shop.js?v=0.70.0"></script>
@@ -2860,6 +2860,6 @@ window.MOON_STYLE1_TEST={version:'0.9.3-style1',ready:()=>MOON_STYLE1.loaded,fai
 <script src="village-shell.js?v=0.56.0"></script>
 <script src="src/domain/player-save.js?v=0.67.0"></script>
 <script src="src/platform/player-sync.js?v=0.67.0"></script>
-<link rel="stylesheet" href="room-type.css?v=0.71.0">
+<link rel="stylesheet" href="room-type.css?v=0.72.0">
 </body>
 </html>

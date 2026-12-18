@@ -1,16 +1,22 @@
-/* Coordinates match the embedded 1012 × 690 classroom and learning room art.
+/* Coordinates match the embedded 1012 × 690 room art.
    Keep the original scene, hit areas and lesson text independent of typography. */
 const MoonRoomType=(()=>{
  const family='"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+ const boards={
+  lab:['대산 배움터','질문하고 실험하며 미래를 탐구해요','창작','생각',252,763,119],
+  library:['봉림 도서관','마음에 든 문장을 골라 봐요','독서','탐구',258,760,124],
+  gym:['팔룡 체육관','친구와 함께 신나게 운동해요','협동','도전',264,748,109]
+ };
+ const supports=room=>room==='classroom'||Object.hasOwn(boards,room);
  let last;
  function scope(room){
   if(last===room)return;
   last=room;
-  document.body.classList.toggle('readingRoom',room==='classroom'||room==='lab');
+  document.body.classList.toggle('readingRoom',supports(room));
  }
  function paint(g,room,d,title){
   const classroom=room==='classroom';
-  if(!classroom&&room!=='lab')return;
+  if(!supports(room))return;
   const m=g.getTransform(),z=m.a/d;
   const X=x=>Math.round(m.e+m.a*x)/d,Y=y=>Math.round(m.f+m.d*y)/d;
   const size=(n,min,max)=>Math.min(max,Math.max(min,Math.round(n*z)));
@@ -56,12 +62,22 @@ const MoonRoomType=(()=>{
     g.fillStyle='#fffdf2';g.fillText(String(i+1).padStart(2,'0'),x,y)
    }
   }else{
-   box(mid,Y(132),337*z,95*z,5,'#14332f');
-   write('대산 배움터',mid,Y(115),size(30,19,30),'#ffebaf');
-   write('질문하고 실험하며 미래를 탐구해요',mid,Y(153),size(19,12,19),'#fffdf2',400);
-   for(const [x,s] of [[252,'창작'],[763,'생각']]){
-    box(X(x),Y(119),89*z,46*z,2,'#364931');
-    write(s,X(x),Y(119),size(19,13,19),'#fff1c9')
+   const [name,note,left,right,lx,rx,by]=boards[room];
+   box(mid,Y(132),342*z,97*z,5,'#14332f');
+   write(name,mid,Y(115),size(30,19,30),'#ffebaf');
+   let small=size(19,12,19);
+   font(small,400);
+   while(small>11&&g.measureText(note).width>326*z)font(--small,400);
+   write(note,mid,Y(153),small,'#fffdf2',400);
+   for(const [x,s] of [[lx,left],[rx,right]]){
+    box(X(x),Y(by),80*z,42*z,2,'#364931');
+    write(s,X(x),Y(by),size(19,13,19),'#fff1c9')
+   }
+   if(room==='library'){
+    box(mid,Y(340),132*z,99*z,8,'#f6e2b8');
+    write('독서 기록',mid,Y(319),size(22,14,20),'#294437');
+    write('책 제목과',mid,Y(349),size(17,12,16),'#443626',400);
+    write('나의 생각',mid,Y(373),size(17,12,16),'#443626',400)
    }
   }
   const y=Y(classroom?644:637),n=size(19,14,18);
@@ -69,5 +85,5 @@ const MoonRoomType=(()=>{
   write('광장',X(508),y,n);
   g.restore()
  }
- return {paint,scope}
+ return {paint,scope,supports}
 })();

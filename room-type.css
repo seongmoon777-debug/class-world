@@ -20,3 +20,18 @@
 }
 :root body.readingRoom #knowledgeStudy .studyChoice {font-size:16px!important;color:#243e38}
 :root body.readingRoom :is(#knowledgeStudy,.hubCard) :is(input,textarea,select) {font-size:16px!important}
+
+:root body #moonMarket {color:#243d33;line-height:1.55}
+:root body #moonMarket h2 {font-size:21px;margin:0}
+:root body #moonMarket :is(.marketBalance,.marketCard strong){font-size:16px!important;font-weight:600!important}
+:root body #moonMarket .marketBalance{margin:4px 0 10px;color:#775019;font-variant-numeric:tabular-nums}
+:root body #moonMarket :is(.marketCard small,.marketHint){font-size:14px!important;color:#435849;line-height:1.55}
+:root body #moonMarket .marketCard>div{word-break:keep-all;overflow-wrap:anywhere}
+:root body #moonMarket button{font-size:14px!important;min-height:38px}
+:root body #moonMarket .marketCard button{background:#235541;color:white;border:1px solid #235541;font-variant-numeric:tabular-nums}
+:root body #moonMarket .marketCard button:disabled{background:#eee9db;color:#5b594c;border-color:#d6cebc;opacity:1}
+@media(max-width:440px){
+ :root body #moonMarket{padding:13px}
+ :root body #moonMarket .marketCard{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px}
+ :root body #moonMarket .marketCard button{grid-column:2;width:100%}
+}
