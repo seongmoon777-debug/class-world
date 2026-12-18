@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome'});
  try{
  const source=require('node:fs').readFileSync(path.resolve(__dirname,'../online-school.js'),'utf8');
- const methods=source.slice(source.indexOf('watchLearningTasks:'),source.indexOf('archiveLearningTask:'));
+ const methods=source.slice(source.indexOf('watchLearningTasks:'),source.indexOf('watchOperationsRewards:'));
  assert.ok(methods.includes('reviewLearningAnswer:'));
  const pages=[],db={roster:{alice:{name:'A'},bob:{name:'B'}}};
  const read=k=>k.split('/').filter(Boolean).reduce((v,x)=>v?.[x],db)??null;
@@ -30,7 +30,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  role.value=owner()?'teacher':'student';
  const snap=v=>({val:()=>v,exists:()=>v!==null}),subs=new Map();
  window.notify=async key=>{for(const [k,f] of subs)if(key===k||key.startsWith(k+'/'))f(snap(await readDB(k)))};
- const sdk={get:async k=>snap(await readDB(k)),set:writeDB,serverTimestamp:Date.now,push:p=>({key:'task1'}),
+ const sdk={get:async k=>snap(await readDB(k)),set:writeDB,update:async(k,v)=>writeDB(k,{...await readDB(k),...v}),serverTimestamp:Date.now,push:p=>({key:'task1'}),
  onValue:(k,f)=>{subs.set(k,f);readDB(k).then(v=>f(snap(v)));return ()=>subs.delete(k)}};
  const MoonClass={session:()=>({uid:user.uid,owner:owner(),code:'demo',connected:true}),roster:()=>[{uid:'alice',name:'A'},{uid:'bob',name:'B'}],${methods}};
  `});
@@ -66,6 +66,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await click(teacher,'확인·답장 저장');
  await a.getByText(/선생님 확인 · 잘했어요/).waitFor();
  assert.equal(db.learning.submissions.p_task1.alice.body,'학생 답안');
+ await teacher.evaluate(()=>{window.MoonOperationsCore={};window.interact=window.worldBase=()=>{};});
+ await teacher.addScriptTag({path:path.resolve(__dirname,'../operations.js')});
+ await teacher.evaluate(()=>MoonOperations.open());
+ await click(teacher,'마감');
+ await teacher.locator('dialog[open]').getByText(/마감 · 과제 날짜/).waitFor();
+ assert.equal(db.learning.privateTasks.alice.p_task1.archived,true);
+ assert.equal(db.learning.tasks,undefined);
+ await assert.rejects(a.evaluate(()=>MoonClass.submitLearningAnswer('p_task1','assignment','late')), /진행 중 과제/);
+ assert.equal(db.learning.submissions.p_task1.alice.body,'학생 답안');
+ console.log('archive and late submission check OK');
  console.log('three browser contexts: targeted UI, links, draft, submission, reply OK (simulated Firebase)');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
