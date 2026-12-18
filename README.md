@@ -7,6 +7,8 @@
 `node tests/player-save.cjs` 및 Chrome과 Playwright 환경의 `node tests/player-save-browser.cjs`로 검사한다.
 
 ## 능력치와 문코인
+메인 화면에서 관찰은 돋보기, 인내는 방패, 유대는 두 친구, 지능은 책, 영감은 전구, 체력은 하트로 표시한다. 기기별 이모지 차이를 줄이기 위해 직접 그린 SVG를 쓴다. Chrome과 Playwright 환경에서 `node tests/stat-icons.cjs`로 확인한다.
+
 🔍 관찰 · 🛡️ 인내 · 🤝 유대 · 📘 지능 · 💡 영감 · ❤️ 체력
 
 레벨당 10 MC, 하루 출석 5 MC를 유지한다. 소답 상점 생활 탭에서 오늘 남은 판매 가능액을 확인한다. 하루 30 MC를 초과하는 물품은 내일 판매할 수 있다. 출석과 레벨 보상은 같은 학급의 같은 계정에서 최초 승인 기기만 받는다. 수령 여부는 Firebase에 저장한다. 클라우드 이어하기를 시작하기 전에는 문코인 잔액과 소비가 브라우저마다 별도다. 업데이트 후 기존 기기에서 먼저 로그인한다. 새 버전에서는 학급 연결 후 출석하고, 저장에 실패하면 같은 기기에서 다시 시도한다. node tests/reward-claims.cjs와 Chrome 및 Playwright로 node tests/reward-devices.cjs를 실행한다. node tests/economy-65.cjs와 Playwright 및 Chrome 환경의 node tests/stat-icons.cjs로 검사한다.
