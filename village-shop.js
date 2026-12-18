@@ -40,8 +40,9 @@ const previousWorld=worldBase;worldBase=function(){previousWorld();if(currentMap
 rounded(x-83,y-91,166,154,18,t?'#d8dbac':'#b4cf96');
 ctx.strokeStyle='#89a975';ctx.lineWidth=2;ctx.setLineDash([7,9]);ctx.beginPath();ctx.roundRect(x-77,y-85,154,142,15);ctx.stroke();ctx.setLineDash([]);
 if(t){ctx.fillStyle='rgba(43,55,43,.18)';ctx.beginPath();ctx.ellipse(x,y+8,65,16,0,0,Math.PI*2);ctx.fill();const height=h.level===4?100:62;rounded(x-52,y-height,104,height,5,p.wallColor||t.wall);ctx.fillStyle=t.roof;ctx.beginPath();ctx.moveTo(x-67,y-height+4);ctx.quadraticCurveTo(x-45,y-height-40,x,y-height-47);ctx.quadraticCurveTo(x+45,y-height-40,x+67,y-height+4);ctx.closePath();ctx.fill();if(h.level===1){ctx.strokeStyle='#e8cd81';for(let j=-48;j<=48;j+=12){ctx.beginPath();ctx.moveTo(x+j*.6,y-height-29);ctx.lineTo(x+j,y-height+1);ctx.stroke();}}rounded(x-12,y-34,24,34,5,'#75513d');rounded(x-39,y-45,19,22,3,'#a9e2e5');rounded(x+20,y-45,19,22,3,'#a9e2e5');if(h.level===4){rounded(x-32,y-84,23,23,3,'#a9e2e5');rounded(x+10,y-84,23,23,3,'#a9e2e5');}for(const [id,cell] of Object.entries(p.layout||{})){const item=CAMPUS_DECOR.find(a=>a.id===id&&!a.roof);if(item)txt(item.icon,x-65+(cell%6)*26,y+25+Math.floor(cell/6)*9,16,'#3f5143');}}
-else{rounded(x-4,y-15,8,40,3,'#986c43');rounded(x-44,y-38,88,36,8,'#fff8dd');txt('집터 '+(i+1),x,y-14,18,'#365541');if(near){rounded(x-45,y+24,90,30,8,'#fff8dd');txt('500 MC',x,y+45,16,'#365541');}}
-if(t){rounded(x-74,y+45,148,25,5,'#fff8e3');txt((p.houseName||owner)+(owner===actorName()?' · 내 집':''),x,y+63,13,'#3b5042');}if(Math.hypot(player.x-l.x,player.y-l.y-1.3)<1.9)txt('E · '+(t?'집 꾸미기':'집터 보기'),x,y+91,16,'#284837');}ctx.restore();};
+else{rounded(x-4,y-15,8,40,3,'#986c43');MoonSigns.sign(x,y-20,'집터 '+(i+1));if(near)MoonSigns.sign(x,y+36,'500 MC');}
+if(t)MoonSigns.sign(x,y+48,p.houseName||owner,{tail:owner===actorName()?' · 내 집':'',limit:Math.min(160,192*CW05.zoom)});
+if(Math.hypot(player.x-l.x,player.y-l.y-1.3)<1.9)MoonSigns.sign(x,y+98,'E · '+(t?'집 꾸미기':'집터 보기'),MoonSigns.dark);}ctx.restore();};
 window.MoonHousing={plots,tiers,buy,upgrade,open,legacy,ownerOf,version:'0.39.0'};
 })();
 

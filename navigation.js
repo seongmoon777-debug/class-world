@@ -13,20 +13,20 @@ if(window.MoonCity){g.strokeStyle='#73b9bd';g.lineWidth=6;g.beginPath();for(let 
 g.textAlign='center';g.textBaseline='middle';
 for(const p of MoonCity.plots){g.fillStyle='#90a879';g.fillRect(cx+(p.x-31)*scale-2,cy+(p.y-29)*scale-2,4,4);}for(const y of [30,49]){g.fillStyle='#bc9265';g.fillRect(cx+(MoonCity.riverX(y)-31)*scale-6,cy+(y-29)*scale-2,12,4);}const occupied=[];for(const p of portals.plaza){if(!names[p.to])continue;const x=cx+(p.x-31)*scale,y=cy+(p.y-29)*scale,active=currentMap===p.to;
 g.fillStyle=active?'#b34d19':'#345e4d';g.beginPath();g.arc(x,y,4,0,Math.PI*2);g.fill();
-const label=names[p.to];g.font='600 12px "Noto Sans KR","Malgun Gothic",sans-serif';const w=g.measureText(label).width+10,h=18;
-const labelPos={library:[26,20],classroom:[82,20],lab:[137,20],outfit:[27,60],gym:[141,60],neighborhood:[82,143]};
+const label=names[p.to];g.font='700 14px "Noto Sans KR","Malgun Gothic",sans-serif';const w=g.measureText(label).width+6,h=21;
+const labelPos={library:[30,20],classroom:[80,20],lab:[130,20],outfit:[27,60],gym:[141,60],neighborhood:[82,143]};
 const preferred=y+(p.y>=29?14:-14),candidates=[labelPos[p.to]||[x,preferred],[x,preferred],[x,y-22],[x,y+22],[x-w/2-8,y],[x+w/2+8,y],[x,y+38]];
 const place=candidates.map(([lx,ly])=>({x:Math.max(4,Math.min(196-w,lx-w/2)),y:Math.max(8,Math.min(160,ly-h/2)),w,h})).find(r=>occupied.every(o=>r.x+r.w+3<o.x||o.x+o.w+3<r.x||r.y+r.h+3<o.y||o.y+o.h+3<r.y));
 if(!place)continue;occupied.push(place);g.lineWidth=1;g.strokeStyle="#60836e";g.beginPath();g.moveTo(x,y);g.lineTo(place.x+w/2,place.y+h/2);g.stroke();g.fillStyle=active?'#fff0d2':'#ffffff';g.strokeStyle=active?'#bb6b2d':'#91b29b';g.lineWidth=1;g.beginPath();g.roundRect(place.x,place.y,w,h,4);g.fill();g.stroke();g.fillStyle='#153b2b';g.fillText(label,place.x+w/2,place.y+h/2);}
 
 const spot=currentMap==='plaza'?player:portals.plaza.find(p=>p.to===currentMap);
 if(spot){const x=cx+(spot.x-31)*scale,y=cy+(spot.y-29)*scale;g.fillStyle='#fff';g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.fill();g.fillStyle='#d73935';g.beginPath();g.arc(x,y,4,0,Math.PI*2);g.fill();}
-g.fillStyle='#203f35';g.font='700 11px sans-serif';g.fillText(spot?'● 내 위치':'현재: '+(maps[currentMap]?.name||'탐험'),100,181,188);g.restore();
+g.fillStyle='#203f35';g.font='700 15px sans-serif';g.fillText(spot?'● 내 위치':'현재: '+(maps[currentMap]?.name||'탐험'),100,181,188);g.restore();
 };
 const style=cw09El('style');style.textContent=`
 .v05MiniWrap{display:block!important;position:absolute!important;left:auto!important;right:10px!important;top:auto!important;bottom:10px!important;padding:5px!important;max-width:none!important;border:2px solid #365e4d!important;border-radius:12px!important;background:#f4f8ef!important;z-index:7!important;pointer-events:none!important;box-shadow:0 3px 12px #17352633!important}
 .v05MiniWrap .v05MiniLabel,.v05MiniWrap .v05Legend{display:none!important}
-.v05MiniWrap #v05Mini{display:block;width:148px!important;height:141px!important;border-radius:7px!important;border:0!important;pointer-events:none}
+.v05MiniWrap #v05Mini{display:block;width:148px!important;height:141px!important;image-rendering:auto!important;border-radius:7px!important;border:0!important;pointer-events:none}
 .v05MiniWrap .cw08MiniToggle{pointer-events:auto!important;top:4px!important;right:4px!important;width:28px!important;height:28px!important;font-size:20px!important;line-height:24px!important;border-radius:8px!important;background:#214d3c!important;color:#fff!important;border:1px solid #fff!important;padding:0!important}
 .v05MiniWrap.cw08Folded{width:46px!important;height:38px!important;padding:0!important}.v05MiniWrap.cw08Folded #v05Mini{display:none!important}.v05MiniWrap.cw08Folded .cw08MiniToggle{inset:0!important;width:46px!important;height:38px!important;font-size:12px!important}
 #stage.readableMiniOpen #interact{bottom:170px!important;right:10px!important;min-height:38px!important;height:auto!important;font-size:13px!important}

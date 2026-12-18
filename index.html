@@ -2483,6 +2483,9 @@ drawPreview=function(canvas,av){const g=canvas.getContext('2d');g.clearRect(0,0,
 };
 // More compact, Korean-readable name plate above new character hairline.
 label=function(cx,cy,name,bg){
+ if(currentMap==='plaza'&&typeof MoonSigns!=='undefined'){
+  MoonSigns.sign(cx,cy-99,String(name||'학생').slice(0,12),{...MoonSigns.dark,size:16,max:16,limit:146});return;
+ }
  const s=String(name||'학생').slice(0,12);ctx.save();ctx.font=`700 13px ${msFont}`;
  const w=Math.max(46,Math.min(148,ctx.measureText(s).width+20));const y=cy-107;
  ctx.fillStyle=bg==='#fff8ee'?'#223d2ee8':'#385344db';ctx.strokeStyle='#c7b185';ctx.lineWidth=1;
@@ -2778,10 +2781,11 @@ window.MOON_STYLE1_TEST={version:'0.9.3-style1',ready:()=>MOON_STYLE1.loaded,fai
 <script src="assets/rounded-atlas.js"></script>
 <script src="rounded-avatar.js"></script>
 <script src="doors.js"></script>
-<script src="city.js?v=0.58.0"></script>
+<script src="map-signs.js?v=0.70.0"></script>
+<script src="city.js?v=0.70.0"></script>
 <script src="home-share.js"></script>
 <script src="daily-welcome.js?v=0.66.0"></script>
-<script src="home-map.js?v=0.53.0"></script>
+<script src="home-map.js?v=0.70.0"></script>
 <script src="student-accounts.js?v=0.25.0"></script>
 <script src="src/domain/reward-claims.js?v=0.66.0"></script>
 <script src="src/platform/reward-sync.js?v=0.66.0"></script>
@@ -2795,7 +2799,7 @@ window.MOON_STYLE1_TEST={version:'0.9.3-style1',ready:()=>MOON_STYLE1.loaded,fai
 <script src="village-ui.js?v=0.52.0"></script>
 <script src="tower-core.js?v=0.55.0"></script>
 <script src="tower.js?v=0.59.0"></script>
-<script src="world-polish.js?v=0.65.0"></script>
+<script src="world-polish.js?v=0.70.0"></script>
 <script src="journey-core.js?v=0.59.0"></script>
 <script src="journey.js?v=0.59.0"></script>
 <script src="relic-collection.js?v=0.59.0"></script>
@@ -2809,16 +2813,16 @@ window.MOON_STYLE1_TEST={version:'0.9.3-style1',ready:()=>MOON_STYLE1.loaded,fai
 <script src="stat-display.js?v=0.68.0"></script>
 <script src="learning-core.js?v=0.32.0"></script>
 <script src="learning.js?v=0.35.0"></script>
-<script src="navigation.js?v=0.58.0"></script>
+<script src="navigation.js?v=0.70.0"></script>
 <script src="market.js?v=0.54.0"></script>
 <script src="today.js?v=0.66.0"></script>
 <script src="village-theme.js?v=0.53.0"></script>
-<script src="village-shop.js?v=0.58.0"></script>
+<script src="village-shop.js?v=0.70.0"></script>
 <script src="src/domain/task-resources.js?v=0.63.0"></script>
 <script src="classroom-hub.js?v=0.66.0"></script>
 <script src="interior.js?v=0.41.0"></script>
 <script src="shared-homes.js?v=0.41.0"></script>
-<script src="school-meals.js?v=0.53.0"></script>
+<script src="school-meals.js?v=0.70.0"></script>
 <style>
 :root :is(#moon-font-scope,body),:root :is(#moon-font-scope,body) *{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif!important;font-weight:400!important;text-shadow:none!important;font-synthesis:none!important}
 </style>
@@ -2829,10 +2833,10 @@ window.MOON_STYLE1_TEST={version:'0.9.3-style1',ready:()=>MOON_STYLE1.loaded,fai
 <script src="task-desk-core.js?v=0.48.0"></script>
 <script src="task-desk.js?v=0.49.0"></script>
 <script src="operations-core.js?v=0.49.0"></script>
-<script src="operations.js?v=0.63.2"></script>
+<script src="operations.js?v=0.70.0"></script>
 <script src="community.js?v=0.51.0"></script>
 <script src="research-core.js?v=0.51.0"></script>
-<script src="research.js?v=0.58.0"></script>
+<script src="research.js?v=0.70.0"></script>
 <script src="run-controls.js?v=0.51.1"></script>
 <script src="student-tutorial.js?v=0.52.0"></script>
 <style>
