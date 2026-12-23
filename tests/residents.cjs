@@ -16,6 +16,14 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#creatorOverlay').classList.remove('open');
   $('#role').value='student';MoonLearning.require=()=>true;goMap('plaza');player={...PlazaGuide.home};cw05LastCamera=null;schoolPanelOpen(false);
  });
+ const arts=await p.evaluate(async()=>{
+  const items=[...VillageResidents.map(r=>r.id),'bongrim','junam','cheonju'].map(id=>MoonFairies.art(id).image);
+  await Promise.all(items.map(img=>img.decode()));
+  return new Set(items.map(i=>i.src)).size;
+ });
+ assert.equal(arts,13);
+ assert.ok(await p.locator('#plazaNarae canvas').count());
+ assert.equal(await p.locator('.resident .fairyPortrait').count(),10);
  const ids=await p.evaluate(()=>VillageResidents.map(r=>r.id));
  assert.equal(new Set(ids).size,10);
  for(const id of ids){
@@ -31,6 +39,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
   if(process.env.PREVIEW&&['today','board','pet'].includes(id))await p.locator('#stage').screenshot({path:id+'.png'});
   await p.keyboard.press('e');
   const label=await p.locator('#residentName').innerText();
+  assert.equal(await person.locator("img").getAttribute("src"),await p.locator("#residentTalk img").getAttribute("src"));
   assert.ok((await person.getAttribute('aria-label')).includes(label));
   await p.locator('.residentClose').click();
   await person.click();
