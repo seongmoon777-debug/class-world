@@ -194,3 +194,7 @@ movement.js를 다른 스크립트와 같은 폴더에 배포해야 합니다.
 
 ## v0.77.0 의창 요정
 나래는 기존 모습을 유지한다. 주민별 외형은 fairy-art.js에서 관리한다. Chrome과 Playwright로 node tests/residents.cjs 및 node tests/regions-browser.cjs를 실행한다.
+
+
+## v0.78.0 꼬마 요정
+마을과 탐험에서 작은 요정을 누르면 이야기를 나눌 수 있습니다.
