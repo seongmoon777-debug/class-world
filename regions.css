@@ -1,0 +1,21 @@
+#regionBook{box-sizing:border-box;width:min(448px,94vw);max-height:89dvh;overflow:auto;padding:clamp(14px,4vw,22px);border:2px solid #bda674;border-radius:20px;background:#fffaf0;color:#183f35;word-break:keep-all;line-height:1.6}
+#regionBook::backdrop{background:#0d302d99}
+#regionBook h2{font-size:22px;margin:0 0 10px}
+#regionBook button{cursor:pointer;border-radius:10px;margin:0;font-size:15px!important}
+#regionBook small{display:block;font-size:13px;color:#50645c}
+#regionBook .regionClose{float:right;padding:6px 10px}
+.regionChart{position:relative;isolation:isolate;border-radius:12px;overflow:hidden;border:1px solid #bbba8d;background:radial-gradient(ellipse at 38% 35%,#e1e8ae,#97c697);height:clamp(116px,21vh,155px)}
+.regionChart svg{width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+#regionBook .pin,.regionTown{position:absolute;transform:translate(-50%,-50%);background:#fffdf0;border:2px solid #886f43;box-shadow:0 3px #624c3333}
+#regionBook .pin{width:44px;height:44px;border-radius:50%;padding:0;font-size:22px!important}
+.regionTown{left:49%;top:80%;font-size:13px;padding:2px 7px;border-radius:8px;white-space:nowrap}
+.bongrim{top:44%;left:16%}.junam{top:56%;left:84%}.cheonju{left:52%;top:30%}
+#regionBook :is(.regionRow,.regionPrimary,.regionAnswer){box-sizing:border-box;width:100%;min-height:42px;padding:9px 12px;margin-top:8px;border:1px solid #c8c8a6;color:#1a4037;background:white}
+#regionBook .regionRow{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px}
+#regionBook .regionRow b{white-space:nowrap;color:#17644a}
+#regionBook .regionRow strong{font-size:16px;font-weight:600!important}
+#regionBook [aria-disabled=true]{background:#f0ecdf;color:#494f46}
+#regionBook .regionPrimary{background:#215c49;color:white}
+#regionBook .regionRow:is(.here,:focus,:hover),#regionBook .regionAnswer:hover{background:#eff7dc;border-color:#4b834c}
+#regionBook .regionNote{font-size:14px;line-height:1.55;color:#71502d;margin:12px 0 0}
+.regionFish{font-size:20px;text-align:center;border-radius:14px;padding:20px 6px;color:white;background:linear-gradient(#4c909d,#235b74)}
