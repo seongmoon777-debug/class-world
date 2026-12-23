@@ -117,10 +117,10 @@ const RegionArt=(()=>{
    ctx.save();ctx.fillStyle='#10282c55';ctx.beginPath();ctx.ellipse(x,y,23,7,0,0,7);ctx.fill();
    ctx.fillStyle='#fff';ctx.font='40px "Segoe UI Emoji",sans-serif';ctx.textAlign='center';const fairy=icon==='guide'?MoonFairies.art(id).image:null;
    if(fairy?.naturalWidth){
-    ctx.drawImage(fairy,x-33,y-65,66,66)
+    ctx.drawImage(fairy,x-21,y-47,42,42)
    }else ctx.fillText(icon==='guide'?'🧭':icon,x,y-5);
    ctx.restore();
-   MoonSigns.sign(x,y-(icon==='guide'?84:61),name,active?{bg:'#ffed9f',color:'#46361d',border:2}:MoonSigns.dark)
+   MoonSigns.sign(x,y-(icon==='guide'?64:61),name,active?{bg:'#ffed9f',color:'#46361d',border:2}:MoonSigns.dark)
   }
   mark(13,16,'guide',r.guide,false);
   r.sites.forEach(([x,y,name,icon],i)=>mark(x,y,icon,(i+1<n?'✓ ':i+1===n?'◆ ':'')+name,i+1===n));

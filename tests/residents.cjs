@@ -37,6 +37,8 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
   const person=p.locator('[data-person="'+id+'"]');
   assert.equal(await p.locator('.resident span:visible').count(),1);
   if(process.env.PREVIEW&&['today','board','pet'].includes(id))await p.locator('#stage').screenshot({path:id+'.png'});
+  assert.ok(await person.evaluate(b=>b.offsetWidth>=44&&b.offsetHeight>=44&&b.querySelector('img').getBoundingClientRect().height<b.offsetHeight*.7));
+  if(process.env.PREVIEW&&id==='today'){const a=await person.boundingBox();await p.screenshot({path:'mini.png',clip:{x:a.x-110,y:a.y-92,width:280,height:192}})}
   await p.keyboard.press('e');
   const label=await p.locator('#residentName').innerText();
   assert.equal(await person.locator("img").getAttribute("src"),await p.locator("#residentTalk img").getAttribute("src"));

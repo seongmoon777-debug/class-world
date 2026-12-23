@@ -55,7 +55,7 @@ const MoonFairies=(()=>{
   <path fill="#fff1b0" d="M44 71 60 77 76 71 71 83 60 79 49 83Z"/><path fill="#ffbf3e" d="M60 74 65 80 60 88 55 80Z"/>
   <ellipse cx="60" cy="51" rx="29" ry="23" fill="#ffe5c4"/>
   <path fill="url(#hair)" d="${bangs[style]}"/>
-  ${mirror('<ellipse cx="47" cy="56" rx="3.8" ry="5.7" stroke="none" fill="#33263b"/><circle cx="46" cy="54" r="1.5" fill="white" stroke="none"/><ellipse cx="40" cy="62" rx="4.5" ry="2.4" stroke="none" fill="#f58a83"/>')}
+  ${mirror('<ellipse cx="47" cy="56" rx="4.6" ry="6" stroke="none" fill="#33263b"/><circle cx="46" cy="54" r="2" fill="white" stroke="none"/><ellipse cx="40" cy="63" rx="5.5" ry="3.4" stroke="none" fill="#f58a83"/>')}
   ${id==='books'?'<g fill="none" stroke="#643520" stroke-width="2"><circle cx="47" cy="56" r="9"/><circle cx="73" cy="56" r="9"/><path d="M56 55Q60 52 64 55"/></g>':''}
   ${id==='board'?'<path d="M29 38Q26 7 60 10Q83 10 86 29Q55 24 29 38" fill="#cc4161"/><path d="M27 39Q51 24 76 29Q66 36 27 39" fill="#ffbc6c"/>':''}
   ${id==='garden'?mirror('<path d="M60 20Q38 21 39 5Q56 4 60 20" fill="#83bd55"/>'):''}
