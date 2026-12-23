@@ -1104,14 +1104,6 @@ frame=function(now){
  MoonRoomType.scope(currentMap);
  ctx.translate(-cw05LastCamera.x,-cw05LastCamera.y);
  worldBase();
- // Familiar NPCs now animate their walking legs, and new tab players interpolate.
- if(currentMap==='plaza'){
-  for(const [x,y,name,i] of [[17,22,'안내요정',1],[27,22,'마을친구',2]]){
-    let a={hair:i,face:1,hairColor:i,cloth:i,acc:0};
-    sprite((x+.5)*TILE,(y+.75)*TILE,a,now/320+i,true,'down',true);
-    label((x+.5)*TILE,(y+.75)*TILE,name);
-  }
- }
  let count=0;
  for(const p of CW05.remote.values()){
   if(Date.now()-p.last>4200){CW05.remote.delete(p.id);continue}
@@ -1128,7 +1120,7 @@ frame=function(now){
  label(playerX,playerY,nickname(),'#fff8ee');
  ctx.restore();
  const near=nearby();
- $('#interact').textContent=window.MoonAtlas?.prompt()||(near?'🚪 '+(near.to==='plaza'?'나가기':'입장'):shops[currentMap]?'🛍️ 상점':'📋 활동 E');
+ $('#interact').textContent=window.MoonAtlas?.prompt()||window.MoonResidents?.prompt()||(near?'🚪 '+(near.to==='plaza'?'나가기':'입장'):shops[currentMap]?'🛍️ 상점':'📋 활동 E');
  if(now-CW05.miniTime>160){cw05MiniDraw(now);CW05.miniTime=now}
  if(now-CW05.onlineLast>800){document.querySelector('#cwOnline').textContent='🟢 이 브라우저 탭 '+(count+1)+'개 연결';CW05.onlineLast=now}
  requestAnimationFrame(frame);
@@ -2871,5 +2863,8 @@ window.MOON_STYLE1_TEST={version:'0.9.3-style1',ready:()=>MOON_STYLE1.loaded,fai
 <script src="src/domain/regions.js?v=0.74.0"></script>
 <script src="region-art.js?v=0.74.0"></script>
 <script src="regions.js?v=0.75.0"></script>
+<link rel="stylesheet" href="residents.css?v=0.76.0">
+<script src="data/residents.js?v=0.76.0"></script>
+<script src="residents.js?v=0.76.0"></script>
 </body>
 </html>
