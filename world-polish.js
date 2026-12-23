@@ -7,5 +7,5 @@
  .gameTop .towerEntry{position:static!important;inset:auto!important;box-shadow:none!important;display:inline-flex;align-items:center;justify-content:center}
  `;document.head.append(style);
  const entry=cw09Button(document.querySelector('.gameTop'),'🏰 탑 입구로',()=>MoonTower.open(),'towerEntry');entry.setAttribute('aria-label','달빛 협동의 탑 입구로 이동');
- const previous=worldBase;worldBase=function(){previous();entry.hidden=false;if(currentMap!=='plaza')return;ctx.save();ctx.fillStyle='#dcc383';ctx.beginPath();ctx.ellipse(31*TILE,30.5*TILE,35,15,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff2bd';ctx.lineWidth=3;ctx.stroke();MoonSigns.sign(31*TILE,30.1*TILE-13,'탑 입구 · E',{...MoonSigns.dark,bg:'#343d58'});ctx.restore();};
+ const previous=worldBase;worldBase=function(){previous();entry.hidden=false;if(currentMap!=='plaza')return;ctx.save();ctx.fillStyle='#dcc383';ctx.beginPath();ctx.ellipse((PlazaGuide.tower.x+.5)*TILE,(PlazaGuide.tower.y-.5)*TILE,35,15,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff2bd';ctx.lineWidth=3;ctx.stroke();MoonSigns.sign((PlazaGuide.tower.x+.5)*TILE,(PlazaGuide.tower.y-.9)*TILE-13,'협동의 탑 · E',{...MoonSigns.dark,bg:'#343d58'});ctx.restore();};
 })();

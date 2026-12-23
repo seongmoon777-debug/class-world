@@ -34,6 +34,7 @@ const roads=[
 for(const p of plots)roads.push([[p.x,p.y+1.3],[p.x,p.y+(p.y===46?3:2.5)]]);
 function riverX(y){return 61+Math.sin(y*.15)*1.7;}
 function clear(x,y){
+ if(Math.abs(x-PlazaGuide.tower.x)<3&&Math.abs(y-PlazaGuide.tower.y+2)<4)return false;
  return !plots.some(p=>Math.abs(x-p.x)<2.8&&Math.abs(y-p.y)<3.5)&&
  !portals.plaza.some(p=>Math.abs(x-p.x)<3.6&&Math.abs(y-p.y)<5)&&
  !roads.some(r=>r.slice(1).some(([u,v],i)=>{const [a,b]=r[i];return x>=Math.min(a,u)-1.25&&x<=Math.max(a,u)+1.25&&y>=Math.min(b,v)-1.25&&y<=Math.max(b,v)+1.25}));
@@ -58,7 +59,7 @@ for(const x of [10,16,22,28,35,41,47,53,56,65,75])for(const y of [9,17,20,27,33,
  if(((x-40)/35)**2+((y-36)/31)**2>1||!clear(x,y)||Math.abs(x-riverX(y))<3||Math.hypot(x-31,y-29)<6||Math.abs(x-37)<3&&y<17)continue;
  tree(x,y,1.18);if(clear(x+1.1,y+.5))tree(x+1.1,y+.5,.83);
 }
-// Central square and fountain retain their existing collision/raid interaction.
+// PlazaGuide adds moving water over the basin.
 oval(31*T,29.5*T,5.3*T,5.5*T,'#ceb995');oval(31*T,29.5*T,5.1*T,5.3*T,'#f2e1bf');
 for(let x=27;x<=36;x++)for(let y=25;y<=34;y++)box(x*T,y*T,2,2,'#c7b89b');
 oval(31*T,29.2*T,2.45*T,2*T,'#b4a98d');oval(31*T,29*T,2.25*T,1.85*T,'#fdf7df');oval(31*T,29*T,1.95*T,1.55*T,'#3d9daf');oval(31*T,28.8*T,1.7*T,1.25*T,'#7bd0d0');

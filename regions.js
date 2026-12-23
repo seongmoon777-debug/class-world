@@ -2,7 +2,7 @@
 (()=>{
  'use strict';
  if(new URLSearchParams(location.search).has('visit'))return;
- const areas=MoonRegions,rules=RegionRules,gate=[31,21],inside=()=>rules.has(currentMap);
+ const areas=MoonRegions,rules=RegionRules,inside=()=>rules.has(currentMap);
  const student=()=>$('#role').value==='student';
  const level=()=>MoonForest.level(),near=(x,y)=>rules.near(player.x,player.y,x,y);
  const progress=id=>rules.progress(campusPerson(),id);
@@ -61,7 +61,7 @@
  goMap=function(id){
   if(rules.has(id)){owner=actorName();return enter(id)}
   if(inside()&&id==='plaza'){
-   oldGo(id);player={x:gate[0],y:gate[1]+1.8};pressed.clear();cw05LastCamera=null;traveler='';return true
+   oldGo(id);player={...PlazaGuide.home};pressed.clear();cw05LastCamera=null;traveler='';return true
   }
   return oldGo(id)
  };
@@ -70,7 +70,8 @@
   return areas[currentMap].sites.findIndex(([x,y])=>near(x,y))
  }
  function prompt(){
-  if(currentMap==='plaza'&&near(...gate))return '🗺 여행지도 E';
+  if(PlazaGuide.near())return '나래와 대화 E';
+  if(PlazaGuide.atTower())return '탑 입장 E';
   if(!inside())return '';
   if(near(15,18))return '↓ 마을로 E';
   const i=point();
@@ -125,7 +126,7 @@
  }
  const oldInteract=interact;
  interact=function(){
-  if(currentMap==='plaza'&&near(...gate)&&!document.querySelector('dialog[open]'))return atlas();
+  if(PlazaGuide.near()&&!document.querySelector('dialog[open]'))return atlas();
   if(!inside())return oldInteract();
   if(document.querySelector('dialog[open]'))return;
   if(near(15,18))return goMap('plaza');
@@ -136,15 +137,12 @@
  solid=(x,y)=>inside()?rules.solid(currentMap,x,y):oldSolid(x,y);
  worldBase=function(){
   if(inside()){
+   PlazaGuide.hide();
    if(!student()||traveler!==actorName()){box.close();goMap('plaza');return}
    RegionArt.paint(currentMap,progress(currentMap));return
   }
   oldBase();
-  if(currentMap==='plaza'){
-   ctx.save();const x=(gate[0]+.5)*TILE,y=(gate[1]+.7)*TILE;
-   ctx.fillStyle='#775232';ctx.fillRect(x-5,y-31,10,34);
-   MoonSigns.sign(x,y-41,'↑ 의창 여행길',{bg:'#215445',edge:'#ffdda3',color:'#fff9dc'});ctx.restore()
-  }
+  PlazaGuide.render();
  };
  cw05MiniDraw=function(...args){if(inside())return RegionArt.mini(currentMap,progress(currentMap));return oldMini(...args)};
  function entry(parent){

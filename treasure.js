@@ -5,7 +5,7 @@
  function safeTiles(){const tiles=[],plaza=currentMap==='plaza';for(let y=plaza?8:5;y<=(plaza?51:10);y++)for(let x=plaza?8:3;x<=(plaza?54:19);x++){
   if([[0,0],[-.4,0],[.4,0],[0,-.4],[0,.4]].some(([dx,dy])=>solid(x+dx,y+dy)))continue;
   if((portals[currentMap]||[]).some(p=>Math.hypot(x-p.x,y-p.y)<2))continue;
-  if(plaza&&Math.hypot(x-31,y-29)<4)continue;
+  if(plaza&&(Math.hypot(x-31,y-29)<5||Math.hypot(x-PlazaGuide.tower.x,y-PlazaGuide.tower.y)<3))continue;
   if(currentMap==='moonforest'&&([...MoonForest.nodes,{x:11,y:3},{x:17,y:4}].some(n=>Math.hypot(x-n.x,y-n.y)<1.6)))continue;
   tiles.push({x,y});
  }return tiles;}
