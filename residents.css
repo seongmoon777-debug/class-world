@@ -1,0 +1,19 @@
+#stage button.resident{position:absolute;inset:0 auto auto 0;z-index:2;display:block;width:46px;min-width:0;min-height:0;border:0;box-shadow:none;background:transparent;padding:0;margin:0;cursor:pointer;touch-action:manipulation;overflow:visible}
+#stage button.resident[hidden],#stage button.resident span[hidden]{display:none!important}
+#stage button.resident canvas,#residentTalk canvas{position:static;display:block;width:auto!important;height:100%!important;image-rendering:auto;max-width:none;margin:auto;filter:drop-shadow(0 2px 1px #483e3366)}
+#stage .resident b,#stage .resident span{position:absolute;left:50%;transform:translateX(-50%);font-size:14px!important;line-height:1.45!important;white-space:nowrap;padding:1px 8px;border:1px solid #ffdf96;top:100%;border-radius:10px;background:#274c40;color:white}
+#stage .resident span{top:auto;bottom:calc(100% + 8px);max-width:min(225px,82vw);width:max-content;box-sizing:border-box;white-space:normal;word-break:keep-all;padding:6px 10px;background:#fffcef;border-color:#805e3d;color:#203f33;box-shadow:0 2px 0 #38291522}
+#residentTalk{width:min(360px,92vw);max-height:85dvh;box-sizing:border-box;border:2px solid #bfa673;border-radius:18px;padding:18px;background:#fffbed;color:#234635;text-align:center;line-height:1.6}
+#residentTalk::backdrop{background:#172b2a88}
+#residentTalk canvas{height:98px!important}
+#residentTalk small{font-size:14px;color:#6e5939}
+#residentTalk h2{margin:0;font-size:21px}
+#residentTalk p{font-size:16px;margin:12px 0;word-break:keep-all}
+#residentTalk button{font-size:15px!important;padding:10px;margin:3px;border-radius:10px;min-height:41px}
+#residentTalk .residentClose{position:absolute;right:9px;top:9px;padding:5px 9px}
+#residentTalk .residentAction{background:#215846;color:white;border:1px solid #164832}
+
+:root body.villageShell #residentTalk h2{font-size:22px!important;color:#194635!important;font-weight:600!important}
+:root body.villageShell #residentTalk small{display:block;margin-top:6px;color:#685636!important;font-size:14px!important}
+:root body.villageShell #residentTalk p{font-size:16px!important;color:#223d32!important;padding:10px 6px;background:#eff3e5;border-radius:12px}
+#stage .resident span{max-width:min(204px,82vw)}
