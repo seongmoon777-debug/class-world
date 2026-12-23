@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
   $('#role').value='teacher';MoonAtlas.atlas()
  });
  assert.equal(await p.locator('.regionRow[aria-disabled=true]').count(),3);
- await p.evaluate(()=>{document.querySelector('#regionBook').close();$('#role').value='student';MoonLearning.require=()=>true;MoonForest.level=()=>12;goMap('plaza');schoolPanelOpen(false);player={x:31,y:21};interact()});
+ await p.evaluate(()=>{document.querySelector('#regionBook').close();$('#role').value='student';MoonLearning.require=()=>true;MoonForest.level=()=>12;goMap('plaza');schoolPanelOpen(false);player={...PlazaGuide.home};interact()});
  const click=s=>p.locator('#regionBook '+s).first().click();
  for(const id of ['bongrim','junam','cheonju']){
   await click('[data-id='+id+']');await p.waitForTimeout(250);
