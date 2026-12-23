@@ -21,8 +21,10 @@ function project(a){
  if(['girl','boy'].includes(a.avatar?.gender))avatar.gender=a.avatar.gender;
  for(const [k,v] of Object.entries(equipment.equipped))if(v)avatar['battle'+k[0].toUpperCase()+k.slice(1)]=v;
  const pets=map(animal.owned,k=>/^friend-\d\d$/.test(k),v=>numbers(v,['metAt','bond','mealDay','treatDay']));
+ const regions=map(a.regions,k=>['bongrim','junam','cheonju'].includes(k),v=>{check(num(v)>=1&&v<=4);return v});
  const trail=num(a.secretTrail);check(trail<=4);
  return {
+  ...(Object.keys(regions).length?{regions}:{}),
   ...(trail?{secretTrail:trail}:{}),
   xp:num(a.xp),coins:num(a.coins),offset:num(a.offset),paid:num(a.paid??1),
   avatar,owned:map(a.owned,k=>looks.includes(k),v=>{check(Array.isArray(v));return v.map(x=>num(x))}),
@@ -37,7 +39,7 @@ function project(a){
 function pack(w,p,s){
  const n=s.name,scope=s.code+'|'+s.uid,pre=scope+'|';
  const loot=Object.fromEntries(Object.entries(p.towerLoot||{}).filter(([k])=>k.startsWith(pre)).map(([k,v])=>[k.slice(pre.length),v]));
- const a=project({...pick(p,['secretTrail','equipment','forgeStones','gear','decor','journey','animalFriends','idleLife']),
+ const a=project({...pick(p,['regions','secretTrail','equipment','forgeStones','gear','decor','journey','animalFriends','idleLife']),
  xp:w.xp[n],coins:w.coins[n],avatar:w.avatars[n],owned:w.owned[n],offset:p.xpCurveV1,
  paid:Math.max(p.levelRewardsThrough||1,w.rewards['level-paid|'+n]||1),
  shards:p.exploration?.shards,loot,ledger:w.rewards['teacher-ledger|'+scope]?.total});
@@ -53,7 +55,7 @@ function restore(w,p,s,json){
  w.coins[n]=a.coins;w.xp[n]=a.xp;w.avatars[n]=a.avatar;w.owned[n]=a.owned;
  w.rewards['level-paid|'+n]=a.paid;
  w.rewards['teacher-ledger|'+scope]={total:a.ledger,name:n};
- p.secretTrail=a.secretTrail||0;
+ p.regions=a.regions||{};p.secretTrail=a.secretTrail||0;
  p.xpCurveV1=a.offset;p.levelRewardsThrough=a.paid;
  Object.assign(p,pick(a,['equipment','forgeStones','gear','decor','animalFriends','idleLife']));
  p.journey={...p.journey,...a.journey};

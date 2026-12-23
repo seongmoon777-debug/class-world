@@ -52,7 +52,7 @@
   for(const [id,people] of Object.entries(submissions)){const r=people?.[name];if(!r)continue;const a=activities.find(a=>id===a.id||id.startsWith(a.id+'@'));if(r.correct!==false)m.completed++;if(r.correct===true)m.correct++;if(r.reviewed&&r.correct!==false)m.reviewed++;if(a&&['text','reading'].includes(a.kind))m.creative++;if(a?.kind==='poll')m.polls++;}
   return m;
  }
- function earned(catalog,m){return catalog.filter(t=>t.source!=='treasure'&&(m[t.metric]||0)>=t.target).map(t=>t.id);}
+ function earned(catalog,m){return catalog.filter(t=>t.source!=='treasure'&&t.source!=='regional'&&(m[t.metric]||0)>=t.target).map(t=>t.id);}
  function growth(m){return {observation:Math.min(3,Math.floor(m.places/3)+Math.floor(m.walk/200)),persistence:Math.min(3,Math.floor(m.completed/5)+Math.floor(m.streak/3)),cooperation:Math.min(3,Math.floor(m.reviewed/3)+Math.floor(m.polls/3)),knowledge:0,creativity:0,vitality:Math.min(2,Math.floor(m.walk/150))};}
  const sets=[
   ['첫걸음','compass','boots','observation',2],
@@ -73,6 +73,8 @@
   return sets.find(s=>s.ids.every(id=>slots.includes(id)&&r.items?.includes(id)));
  }
  function bonuses(record={}){const b=Object.fromEntries(keys.map(k=>[k,0]));const t=titles.find(t=>t.id===record.title&&record.titles?.includes(t.id));if(t)b[t.stat]+=t.bonus;for(const id of [...new Set(record.equipment||[])].slice(0,2)){const i=items.find(i=>i.id===id&&record.items?.includes(id));if(i)b[i.stat]+=i.bonus;}const set=activeSet(record);if(set)b[set.stat]+=set.bonus;return b;}
+ const areas=root.MoonRegions||(typeof module!=='undefined'&&module.exports?require('./data/regions'):null);
+ for(const [key,r] of Object.entries(areas||{}))items.push({id:'regional-'+key,name:r.relic[0],stat:r.relic[1],icon:r.icon,bonus:4,condition:r.name+' 탐험 100%',rarity:'전설',source:'regional'});
  const api={keys,titles,items,streak,evidence,earned,growth,bonuses,sets,activeSet};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.MoonJourneyCore=api;
 })(typeof window!=='undefined'?window:globalThis);
 

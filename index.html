@@ -1056,7 +1056,7 @@ function cw05MiniDraw(now){
  const x=c.getContext('2d'),w=c.width,h=c.height;
  x.clearRect(0,0,w,h);
  x.fillStyle='#a3d6a7';x.fillRect(0,0,w,h);
- const [mw,mh]=currentMap==='plaza'?CW05_DIM.plaza:[MW,MH];
+ const [mw,mh]=CW05_DIM[currentMap]||[MW,MH];
  const Sx=w/mw,Sy=h/mh;
  x.fillStyle='#e5d9bb';
  if(currentMap==='plaza'){
@@ -1087,8 +1087,8 @@ frame=function(now){
  if(moved)CW05.facing=ix?(ix>0?'right':'left'):(iy>0?'down':'up');
  if(moved)CW05.phase+=dt*13;
  const x=player.x*TILE,y=player.y*TILE;
- const followPlayer=currentMap==='plaza'||width<650;
- const [mapWidth,mapHeight]=currentMap==='plaza'?CW05_DIM.plaza:[MW,MH];
+ const followPlayer=currentMap==='plaza'||width<650||!!CW05_DIM[currentMap];
+ const [mapWidth,mapHeight]=CW05_DIM[currentMap]||[MW,MH];
  const halfViewX=width/(2*CW05.zoom),halfViewY=height/(2*CW05.zoom);
  const clampCamera=(value,half,extent)=>extent<=half*2?extent/2:Math.max(half,Math.min(extent-half,value));
  const cameraTargetX=followPlayer?clampCamera(x,halfViewX,mapWidth*TILE):mapWidth*TILE/2;
@@ -1128,7 +1128,7 @@ frame=function(now){
  label(playerX,playerY,nickname(),'#fff8ee');
  ctx.restore();
  const near=nearby();
- $('#interact').textContent=near?'🚪 '+(near.to==='plaza'?'나가기':'입장'):shops[currentMap]?'🛍️ 상점':'📋 활동 E';
+ $('#interact').textContent=window.MoonAtlas?.prompt()||(near?'🚪 '+(near.to==='plaza'?'나가기':'입장'):shops[currentMap]?'🛍️ 상점':'📋 활동 E');
  if(now-CW05.miniTime>160){cw05MiniDraw(now);CW05.miniTime=now}
  if(now-CW05.onlineLast>800){document.querySelector('#cwOnline').textContent='🟢 이 브라우저 탭 '+(count+1)+'개 연결';CW05.onlineLast=now}
  requestAnimationFrame(frame);
@@ -2802,9 +2802,10 @@ window.MOON_STYLE1_TEST={version:'0.9.3-style1',ready:()=>MOON_STYLE1.loaded,fai
 <script src="tower-core.js?v=0.55.0"></script>
 <script src="tower.js?v=0.59.0"></script>
 <script src="world-polish.js?v=0.70.0"></script>
-<script src="journey-core.js?v=0.59.0"></script>
-<script src="journey.js?v=0.59.0"></script>
-<script src="relic-collection.js?v=0.59.0"></script>
+<script src="data/regions.js?v=0.74.0"></script>
+<script src="journey-core.js?v=0.74.0"></script>
+<script src="journey.js?v=0.74.0"></script>
+<script src="relic-collection.js?v=0.74.0"></script>
 <script src="equipment-core.js?v=0.59.0"></script>
 <script src="gear-art.js?v=0.69.0"></script>
 <script src="equipment.js?v=0.69.0"></script>
@@ -2858,11 +2859,15 @@ window.MOON_STYLE1_TEST={version:'0.9.3-style1',ready:()=>MOON_STYLE1.loaded,fai
 <script src="idle-life.js?v=0.65.0"></script>
 <link rel="stylesheet" href="village-shell.css?v=0.56.1">
 <script src="village-shell.js?v=0.56.0"></script>
-<script src="src/domain/player-save.js?v=0.73.0"></script>
+<script src="src/domain/player-save.js?v=0.74.0"></script>
 <script src="src/platform/player-sync.js?v=0.67.0"></script>
 <link rel="stylesheet" href="room-type.css?v=0.72.0">
 <link rel="stylesheet" href="secret-trail.css?v=0.73.0">
 <script src="src/domain/secret-trail.js?v=0.73.0"></script>
 <script src="secret-trail.js?v=0.73.0"></script>
+<link rel="stylesheet" href="regions.css?v=0.74.0">
+<script src="src/domain/regions.js?v=0.74.0"></script>
+<script src="region-art.js?v=0.74.0"></script>
+<script src="regions.js?v=0.74.0"></script>
 </body>
 </html>
